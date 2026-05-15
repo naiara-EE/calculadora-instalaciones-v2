@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1e3f">
+<meta name="description" content="Suite de cálculo técnico para instalaciones energéticas · Euskal Energy">
+<title>Suite de Cálculo · Euskal Energy</title>
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EE Calc">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,30..100&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink:#0b1e3f; --ink-soft:#2a3a5c; --ink-muted:#6b7280;
+  --paper:#faf7f2; --paper-soft:#f2ede3; --paper-line:#e3dccc;
+  --rule:#d6d0c4; --rule-fine:#eae4d6;
+  --amber:#b8751a; --amber-soft:#f5e6cc;
+  --rust:#9b3a2a; --rust-soft:#f5dcd6;
+  --botanic:#2f5d3a; --botanic-soft:#dde8d9;
+  --indigo:#3d4a8a; --indigo-soft:#e0e4f0;
+  --m-aero:#c2410c; --m-fv:#a16207; --m-ev:#15803d; --m-cald:#7c2d12;
+  --m-ayudas:#1e40af; --m-cables:#4338ca; --m-legion:#0891b2;
+  --font-display:"Fraunces",ui-serif,Georgia,"Times New Roman",serif;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px; --fs-sm:12px; --fs-base:14px; --fs-md:16px; --fs-lg:20px;
+  --fs-xl:28px; --fs-2xl:40px; --fs-3xl:56px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-8:48px; --s-10:64px;
+  --nav-width:240px; --header-h:56px;
+  --shadow-sm:0 1px 2px rgba(11,30,63,.04),0 1px 0 rgba(11,30,63,.03);
+  --shadow-md:0 4px 12px rgba(11,30,63,.06),0 1px 3px rgba(11,30,63,.04);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font-body);font-size:var(--fs-base);line-height:1.5;color:var(--ink);background:var(--paper);font-feature-settings:"ss01","cv11","tnum" 0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{border:0;background:none;outline:none}
+a{color:inherit;text-decoration:none}
+table{border-collapse:collapse}
+.mono,code,pre{font-family:var(--font-mono);font-feature-settings:"tnum","zero"}
+
+.app{display:grid;grid-template-columns:var(--nav-width) 1fr;grid-template-rows:var(--header-h) 1fr;grid-template-areas:"header header" "nav main";min-height:100vh}
+.app-header{grid-area:header;background:var(--ink);color:var(--paper);display:flex;align-items:center;padding:0 var(--s-5);border-bottom:1px solid var(--ink);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:var(--s-3);font-family:var(--font-display);font-size:var(--fs-md);font-weight:500;letter-spacing:-.01em;flex:1;min-width:0}
+.brand-mark{width:32px;height:32px;background:var(--amber);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--ink);letter-spacing:-.03em}
+.brand-text{display:flex;flex-direction:column;gap:0;line-height:1.15;min-width:0}
+.brand-text strong{font-weight:600;font-size:var(--fs-md);white-space:nowrap}
+.brand-text span{font-size:10px;opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-family:var(--font-body)}
+.app-header-actions{display:flex;align-items:center;gap:var(--s-2)}
+.hdr-btn{display:inline-flex;align-items:center;gap:6px;color:var(--paper);opacity:.8;font-size:var(--fs-sm);padding:6px 10px;border-radius:4px;transition:opacity .15s,background .15s;white-space:nowrap}
+.hdr-btn:hover{opacity:1;background:rgba(255,255,255,.06)}
+.hdr-btn svg{width:14px;height:14px;flex-shrink:0}
+
+.app-nav{grid-area:nav;background:var(--paper-soft);border-right:1px solid var(--rule);padding:var(--s-5) var(--s-3);overflow-y:auto}
+.nav-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted);margin:0 0 var(--s-3) var(--s-3);font-weight:600}
+.nav-list{list-style:none;padding:0;margin:0 0 var(--s-5) 0;display:flex;flex-direction:column;gap:2px}
+.nav-item button{width:100%;display:flex;align-items:center;gap:var(--s-3);padding:9px var(--s-3);text-align:left;border-radius:4px;color:var(--ink-soft);font-size:var(--fs-base);font-weight:400;transition:background .12s,color .12s;border-left:2px solid transparent}
+.nav-item button:hover{background:var(--paper-line);color:var(--ink)}
+.nav-item button.active{background:var(--paper);color:var(--ink);font-weight:500;border-left-color:var(--accent,var(--ink));box-shadow:var(--shadow-sm)}
+.nav-item .idx{font-family:var(--font-mono);font-size:10px;color:var(--ink-muted);font-weight:500;min-width:18px}
+.nav-item button.active .idx{color:var(--accent,var(--ink))}
+.nav-foot{margin-top:auto;padding:var(--s-3);font-size:var(--fs-xs);color:var(--ink-muted);line-height:1.55;border-top:1px solid var(--rule);padding-top:var(--s-4)}
+.nav-foot strong{color:var(--ink-soft);font-weight:600;display:block;margin-bottom:2px}
+
+.app-main{grid-area:main;overflow-x:hidden;padding:0}
+.module{display:none}
+.module.active{display:block}
+.module-head{padding:var(--s-6) var(--s-8) var(--s-5);border-bottom:1px solid var(--rule);background:linear-gradient(180deg,var(--paper) 0%,var(--paper) 70%,transparent 100%),repeating-linear-gradient(90deg,var(--rule-fine) 0,var(--rule-fine) 1px,transparent 1px,transparent 40px);background-size:100% 100%,40px 40px;background-position:top left}
+.module-tag{display:inline-flex;align-items:center;gap:var(--s-2);font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--accent,var(--ink));text-transform:uppercase;letter-spacing:.08em;margin-bottom:var(--s-3);font-weight:500}
+.module-tag::before{content:"";display:inline-block;width:20px;height:1px;background:var(--accent,var(--ink))}
+.module-title{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:500;letter-spacing:-.025em;color:var(--ink);margin:0 0 var(--s-3);line-height:1.05;font-variation-settings:"SOFT" 50,"opsz" 144}
+.module-sub{font-size:var(--fs-md);color:var(--ink-muted);max-width:720px;margin:0;line-height:1.5}
+.module-body{display:grid;grid-template-columns:460px minmax(0,1fr);gap:0;min-height:calc(100vh - var(--header-h) - 170px)}
+.panel-inputs{padding:var(--s-5) var(--s-6);background:var(--paper);border-right:1px solid var(--rule);min-width:0}
+.panel-results{padding:var(--s-5) var(--s-8);background:var(--paper);min-width:0;overflow-x:hidden}
+
+.section{margin-bottom:var(--s-6);padding-bottom:var(--s-5);border-bottom:1px dashed var(--rule)}
+.section:last-child{border-bottom:0}
+.section-title{font-family:var(--font-body);font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-muted);margin:0 0 var(--s-4);display:flex;align-items:center;gap:var(--s-2)}
+.section-title::before{content:attr(data-idx);font-family:var(--font-mono);font-size:9px;background:var(--ink);color:var(--paper);padding:2px 5px;border-radius:2px;font-weight:500}
+
+.field{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:var(--s-3);align-items:center;margin-bottom:12px;position:relative}
+.field-full{grid-template-columns:minmax(0,1fr)}
+.field-2col{grid-template-columns:1fr 1fr}
+.field:has(.radio-group){grid-template-columns:1fr;gap:6px}
+.field:has(.radio-group)>label{margin-bottom:2px}
+.field:has(select.select){grid-template-columns:1fr;gap:6px}
+.field:has(select.select)>label{margin-bottom:2px}
+.field>label{font-size:var(--fs-sm);color:var(--ink-soft);font-weight:400;line-height:1.35;cursor:help;position:relative;overflow-wrap:break-word;word-wrap:break-word;hyphens:auto;min-width:0}
+.field label .hint{display:inline-block;width:13px;height:13px;border:1px solid var(--ink-muted);color:var(--ink-muted);border-radius:50%;text-align:center;font-size:9px;font-weight:600;line-height:11px;margin-left:4px;cursor:help;font-family:var(--font-mono)}
+.field label .hint:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.field-control{position:relative}
+.input,.select,.textarea{width:100%;padding:8px 10px;background:var(--paper-soft);border:1px solid var(--rule);border-radius:3px;font-size:var(--fs-base);font-family:var(--font-mono);color:var(--ink);transition:border-color .12s,background .12s,box-shadow .12s;min-width:0;text-overflow:ellipsis}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--ink);background:var(--paper);box-shadow:0 0 0 3px rgba(11,30,63,.08)}
+.input[type=number]{text-align:right;padding-right:40px}
+.input[type=text]{text-align:left;padding-right:10px}
+.select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%230b1e3f' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;font-family:var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:var(--fs-xs);color:var(--ink-muted);font-family:var(--font-mono);pointer-events:none;font-weight:500}
+
+.radio-group{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--paper-soft)}
+.radio-group label{flex:1 1 auto;min-width:0;padding:7px 10px;text-align:center;cursor:pointer;font-size:var(--fs-sm);font-weight:400;color:var(--ink-soft);border-right:1px solid var(--rule);transition:background .12s,color .12s;background:transparent;line-height:1.25;overflow-wrap:break-word;word-break:break-word;hyphens:auto}
+.radio-group label:last-child{border-right:0}
+.radio-group label:nth-last-child(n+3){flex-basis:calc(50% - 1px)}
+@media (min-width:700px){.radio-group label:nth-last-child(n+3){flex-basis:auto}}
+.radio-group input[type=radio]{display:none}
+.radio-group label:has(input:checked){background:var(--ink);color:var(--paper);font-weight:500}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);padding:10px 18px;border-radius:3px;font-size:var(--fs-base);font-weight:500;transition:background .12s,color .12s,box-shadow .12s;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--paper);width:100%;font-size:var(--fs-base);padding:11px 16px;letter-spacing:.01em}
+.btn-primary:hover{background:#0a192e}
+.btn-secondary{background:var(--paper-soft);color:var(--ink);border:1px solid var(--rule)}
+.btn-secondary:hover{background:var(--paper-line)}
+.btn-danger{background:var(--rust-soft);color:var(--rust);border:1px solid var(--rust)}
+.btn-danger:hover{background:var(--rust);color:var(--paper)}
+.btn svg{width:14px;height:14px}
+
+.empty-state{display:grid;place-items:center;min-height:420px;text-align:center;color:var(--ink-muted);padding:var(--s-8)}
+.empty-state svg{width:56px;height:56px;opacity:.18;margin-bottom:var(--s-5);color:var(--ink)}
+.empty-state p{font-size:var(--fs-md);max-width:380px;margin:0 auto;line-height:1.6}
+.empty-state em{font-family:var(--font-mono);font-style:normal;color:var(--ink-soft);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase}
+
+.result-group{margin-bottom:var(--s-6)}
+.result-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-4);padding-bottom:var(--s-2);border-bottom:2px solid var(--ink)}
+.result-group-title{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:500;letter-spacing:-.02em;margin:0;line-height:1.1;overflow-wrap:break-word;min-width:0}
+.result-group-meta{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--ink-muted);letter-spacing:.04em;overflow-wrap:break-word;word-break:break-word;min-width:0;text-align:right}
+
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.metric{background:var(--paper);padding:var(--s-4) var(--s-4);display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
+.metric-label{font-size:var(--fs-xs);color:var(--ink-muted);letter-spacing:.04em;font-weight:500}
+.metric-value{font-family:var(--font-mono);font-size:var(--fs-xl);font-weight:500;color:var(--ink);letter-spacing:-.01em;line-height:1.1;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-width:0;overflow-wrap:break-word;word-break:break-word}
+.metric-value .unit-suffix{font-size:var(--fs-sm);color:var(--ink-muted);font-weight:400;letter-spacing:0;white-space:nowrap}
+.metric-note{font-size:var(--fs-xs);color:var(--ink-muted);margin-top:2px;line-height:1.3}
+.metric.accent .metric-value{color:var(--accent,var(--ink))}
+.metric.highlight{background:var(--ink);color:var(--paper)}
+.metric.highlight .metric-label{color:rgba(255,255,255,.7)}
+.metric.highlight .metric-value{color:var(--paper)}
+.metric.highlight .metric-value .unit-suffix{color:rgba(255,255,255,.6)}
+.metric.highlight .metric-note{color:rgba(255,255,255,.6)}
+.metric.warn{background:var(--rust-soft)}
+.metric.warn .metric-value{color:var(--rust)}
+.metric.ok{background:var(--botanic-soft)}
+.metric.ok .metric-value{color:var(--botanic)}
+
+.trace-head{display:flex;align-items:baseline;justify-content:space-between;margin-top:var(--s-6);margin-bottom:var(--s-3)}
+.trace-title{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:500;margin:0;letter-spacing:-.015em}
+.trace-toggle{font-size:var(--fs-xs);color:var(--ink-muted);text-transform:uppercase;letter-spacing:.08em}
+.trace-toggle:hover{color:var(--ink)}
+.trace-list{border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.trace-step{border-bottom:1px solid var(--rule-fine);background:var(--paper)}
+.trace-step:last-child{border-bottom:0}
+.trace-step-head{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,auto) 16px;align-items:center;gap:var(--s-3);padding:10px var(--s-4);text-align:left;transition:background .1s}
+.trace-step-head:hover{background:var(--paper-soft)}
+.trace-step-idx{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--ink-muted);font-weight:500;text-align:center}
+.trace-step-desc{font-size:var(--fs-sm);color:var(--ink);min-width:0;overflow-wrap:break-word;word-break:break-word;hyphens:auto;line-height:1.35}
+.trace-step-result{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--accent,var(--ink));font-weight:500;text-align:right;overflow-wrap:break-word;word-break:break-word;min-width:0;max-width:220px;line-height:1.35}
+.trace-step-body{display:block;padding:var(--s-3) var(--s-4) var(--s-4) 48px;background:var(--paper-soft);border-top:1px solid var(--rule-fine)}
+.trace-step.closed .trace-step-body{display:none}
+.trace-step-head::after{content:"−";font-family:var(--font-mono);font-size:14px;color:var(--ink-muted);width:16px;text-align:center;transition:color .1s}
+.trace-step.closed .trace-step-head::after{content:"+"}
+.trace-step-head:hover::after{color:var(--ink)}
+.trace-formula{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--ink);background:var(--paper);padding:var(--s-2) var(--s-3);border:1px solid var(--rule);border-radius:2px;display:block;margin:var(--s-2) 0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;max-width:100%}
+.trace-ref{font-size:var(--fs-xs);color:var(--ink-muted);margin-top:var(--s-2);font-style:italic;line-height:1.45}
+.trace-ref strong{color:var(--ink-soft);font-style:normal;font-weight:500}
+
+.alert{display:flex;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:3px;margin-bottom:var(--s-4);font-size:var(--fs-sm);line-height:1.5;border:1px solid}
+.alert-warn{background:var(--rust-soft);border-color:var(--rust);color:var(--rust)}
+.alert-info{background:var(--paper-line);border-color:var(--rule);color:var(--ink-soft)}
+.alert-ok{background:var(--botanic-soft);border-color:var(--botanic);color:var(--botanic)}
+.alert svg{flex-shrink:0;width:16px;height:16px;margin-top:1px}
+.alert strong{font-weight:600}
+
+.actions-row{display:flex;gap:var(--s-2);margin-top:var(--s-5);flex-wrap:wrap}
+
+.tech-table{width:100%;font-family:var(--font-mono);font-size:var(--fs-sm);border:1px solid var(--rule);margin-top:var(--s-3)}
+.tech-table th{background:var(--paper-soft);text-align:left;padding:7px 10px;font-weight:500;color:var(--ink-soft);border-bottom:1px solid var(--rule);font-family:var(--font-body);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.05em}
+.tech-table td{padding:7px 10px;border-bottom:1px solid var(--rule-fine)}
+.tech-table tr:last-child td{border-bottom:0}
+.tech-table td.num{text-align:right}
+
+.toast-container{position:fixed;bottom:var(--s-5);right:var(--s-5);z-index:100;display:flex;flex-direction:column;gap:var(--s-2)}
+.toast{background:var(--ink);color:var(--paper);padding:10px var(--s-4);border-radius:4px;font-size:var(--fs-sm);box-shadow:var(--shadow-md);display:flex;align-items:center;gap:var(--s-2);animation:toastIn .2s ease-out;max-width:340px}
+.toast svg{width:14px;height:14px;flex-shrink:0}
+.toast.err{background:var(--rust)}
+.toast.ok{background:var(--botanic)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.home-hero{padding:var(--s-8) var(--s-8) var(--s-6);border-bottom:1px solid var(--rule);background:linear-gradient(180deg,var(--paper) 0%,var(--paper) 60%,transparent 100%),repeating-linear-gradient(90deg,var(--rule-fine) 0,var(--rule-fine) 1px,transparent 1px,transparent 40px)}
+.home-hero .eyebrow{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin-bottom:var(--s-3)}
+.home-hero h1{font-family:var(--font-display);font-size:var(--fs-3xl);font-variation-settings:"SOFT" 30,"opsz" 144,"wght" 400;font-weight:400;line-height:1.02;letter-spacing:-.03em;margin:0 0 var(--s-4);max-width:900px}
+.home-hero h1 em{font-style:italic;font-variation-settings:"SOFT" 100,"opsz" 144,"wght" 400;color:var(--amber)}
+.home-hero p{font-size:var(--fs-md);color:var(--ink-muted);max-width:680px;line-height:1.55;margin:0}
+.home-grid{padding:var(--s-6) var(--s-8);display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:0 var(--s-8) var(--s-8)}
+.home-card{padding:var(--s-5) var(--s-5) var(--s-6);background:var(--paper);cursor:pointer;transition:background .15s;display:flex;flex-direction:column;min-height:180px;border:0;text-align:left;color:inherit;font-family:inherit;position:relative}
+.home-card:hover{background:var(--paper-soft)}
+.home-card .idx-label{font-family:var(--font-mono);font-size:10px;color:var(--ink-muted);letter-spacing:.08em;margin-bottom:var(--s-3)}
+.home-card h3{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:500;letter-spacing:-.015em;margin:0 0 var(--s-2);line-height:1.15}
+.home-card p{font-size:var(--fs-sm);color:var(--ink-muted);line-height:1.5;margin:0 0 var(--s-3);flex:1}
+.home-card .refs{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--ink-soft);padding-top:var(--s-3);border-top:1px solid var(--rule-fine)}
+.home-card .go-arrow{position:absolute;top:var(--s-5);right:var(--s-5);width:22px;height:22px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-muted);transition:background .15s,color .15s,border-color .15s,transform .2s}
+.home-card .go-arrow svg{width:12px;height:12px}
+.home-card:hover .go-arrow{background:var(--accent,var(--ink));color:var(--paper);border-color:var(--accent,var(--ink));transform:rotate(-45deg)}
+
+/* === ESTILOS ESPECIFICOS MODULO 06 - CABLES REBT === */
+.cb-table-mtd{width:100%;font-family:var(--font-body);font-size:var(--fs-xs);border:1px solid var(--ink);margin-top:var(--s-3);background:var(--paper)}
+.cb-table-mtd thead tr.cb-mtd-title th{background:var(--ink);color:var(--paper);font-family:var(--font-body);font-size:var(--fs-sm);font-weight:600;letter-spacing:.02em;text-align:center;padding:8px 6px;text-transform:uppercase;border-bottom:1px solid var(--paper)}
+.cb-table-mtd thead tr.cb-mtd-cols th{background:var(--ink);color:var(--paper);font-size:10px;font-weight:500;text-align:center;padding:8px 4px;line-height:1.15;vertical-align:middle;border-right:1px solid rgba(255,255,255,.15);min-width:50px}
+.cb-table-mtd thead tr.cb-mtd-cols th:last-child{border-right:0}
+.cb-table-mtd thead tr.cb-mtd-cols th.cb-vertical{writing-mode:vertical-rl;transform:rotate(180deg);min-width:32px;max-width:42px;height:130px;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+.cb-table-mtd thead tr.cb-mtd-cols th.cb-circuitos{writing-mode:horizontal-tb;transform:none;min-width:130px;max-width:none;height:auto;padding:8px 10px;text-align:center;font-size:var(--fs-sm)}
+.cb-table-mtd thead tr.cb-mtd-cols th.cb-acciones{writing-mode:horizontal-tb;transform:none;min-width:70px;height:auto;padding:8px 4px}
+.cb-table-mtd thead tr.cb-mtd-units th{background:var(--ink-soft);color:var(--paper);font-family:var(--font-mono);font-size:10px;font-weight:500;text-align:center;padding:4px 2px;border-right:1px solid rgba(255,255,255,.15);border-top:1px solid rgba(255,255,255,.2)}
+.cb-table-mtd thead tr.cb-mtd-units th:last-child{border-right:0}
+.cb-table-mtd tbody td{padding:8px 6px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule-fine);text-align:center;font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--ink);vertical-align:middle}
+.cb-table-mtd tbody td.cb-nombre{text-align:left;font-family:var(--font-body);font-weight:500;padding-left:10px}
+.cb-table-mtd tbody td:last-child{border-right:0}
+.cb-table-mtd tbody tr:hover{background:var(--paper-soft)}
+.cb-table-mtd tbody tr.cb-row-selected{background:var(--amber-soft) !important}
+.cb-table-mtd tbody tr.cb-row-selected td.cb-nombre{font-weight:600;color:var(--amber)}
+.cb-empty-row td{color:var(--ink-muted);font-style:italic;padding:18px;text-align:center}
+.cb-btn-mini{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:3px;background:var(--paper-soft);border:1px solid var(--rule);color:var(--ink-soft);font-family:var(--font-mono);font-size:11px;font-weight:600;cursor:pointer;transition:all .12s;margin:0 1px}
+.cb-btn-mini:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cb-btn-mini.cb-btn-del{color:var(--rust)}
+.cb-btn-mini.cb-btn-del:hover{background:var(--rust);color:var(--paper);border-color:var(--rust)}
+
+.cb-detalle-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--paper-soft);border:1px solid var(--rule);border-radius:3px;margin-bottom:var(--s-4)}
+.cb-detalle-toolbar label{font-size:var(--fs-sm);color:var(--ink-soft);font-weight:500}
+.cb-detalle-toolbar select{padding:6px 22px 6px 10px;font-size:var(--fs-sm)}
+.cb-detalle-info{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--ink-muted);margin-left:auto}
+.cb-detalle-info strong{color:var(--ink-soft);font-weight:500}
+
+.cb-table-analisis{width:100%;font-family:var(--font-mono);font-size:var(--fs-sm);border:1px solid var(--rule);margin-top:var(--s-3);border-collapse:collapse}
+.cb-table-analisis thead th{background:var(--ink-soft);color:var(--paper);text-align:center;padding:9px 8px;font-weight:500;font-family:var(--font-body);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.06em;border-right:1px solid rgba(255,255,255,.15)}
+.cb-table-analisis thead th:last-child{border-right:0}
+.cb-table-analisis thead th:first-child{text-align:left;padding-left:14px}
+.cb-table-analisis tbody td{padding:9px 8px;border-bottom:1px solid var(--rule-fine);border-right:1px solid var(--rule-fine);text-align:right;vertical-align:middle}
+.cb-table-analisis tbody td:first-child{text-align:left;padding-left:14px;font-weight:500}
+.cb-table-analisis tbody td:last-child{text-align:center;border-right:0}
+.cb-table-analisis tbody tr{cursor:pointer;transition:background .1s}
+.cb-table-analisis tbody tr:hover{background:var(--paper-soft)}
+.cb-table-analisis tbody tr.cb-row-minima{background:var(--botanic-soft);font-weight:500}
+.cb-table-analisis tbody tr.cb-row-actual{background:var(--amber-soft);font-weight:600}
+.cb-table-analisis tbody tr.cb-row-minima.cb-row-actual{background:linear-gradient(90deg,var(--botanic-soft) 0%,var(--botanic-soft) 50%,var(--amber-soft) 50%,var(--amber-soft) 100%)}
+.cb-table-analisis tbody tr:last-child td{border-bottom:0}
+.cb-tag{display:inline-block;padding:1px 6px;border-radius:2px;font-family:var(--font-body);font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+.cb-tag-min{background:var(--botanic);color:var(--paper)}
+.cb-tag-act{background:var(--amber);color:var(--paper)}
+.cb-ok{color:var(--botanic);font-weight:600}
+.cb-bad{color:var(--rust);font-weight:600}
+
+.cb-toolbar-circuitos{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-3);justify-content:flex-end}
+.cb-toolbar-circuitos .btn{padding:7px 12px;font-size:var(--fs-sm)}
+
+@media (max-width:1200px){.module-body{grid-template-columns:400px minmax(0,1fr)}.panel-inputs{padding:var(--s-5) var(--s-5)}.panel-results{padding:var(--s-5) var(--s-5)}}
+@media (max-width:1000px){.module-body{grid-template-columns:360px minmax(0,1fr)}.field{grid-template-columns:minmax(0,1fr) 130px}.module-head{padding-left:var(--s-5);padding-right:var(--s-5)}.home-hero{padding-left:var(--s-5);padding-right:var(--s-5)}.home-grid{margin-left:var(--s-5);margin-right:var(--s-5)}}
+@media (max-width:880px){.app{grid-template-columns:1fr;grid-template-areas:"header" "main"}.app-nav{position:fixed;top:var(--header-h);bottom:0;left:0;width:260px;z-index:30;transform:translateX(-100%);transition:transform .25s;grid-area:unset}.app-nav.open{transform:translateX(0)}.nav-backdrop{position:fixed;inset:var(--header-h) 0 0 0;background:rgba(11,30,63,.4);z-index:25;display:none}.nav-backdrop.show{display:block}.hdr-menu{display:inline-flex !important}.module-body{grid-template-columns:1fr}.panel-inputs{border-right:0;border-bottom:1px solid var(--rule)}.home-hero h1{font-size:var(--fs-2xl)}.module-title{font-size:var(--fs-xl)}}
+.hdr-menu{display:none}
+@media (max-width:560px){.module-head,.panel-inputs,.panel-results,.home-hero,.home-grid{padding-left:var(--s-4);padding-right:var(--s-4)}.home-grid{margin-left:var(--s-4);margin-right:var(--s-4)}.field{grid-template-columns:1fr;gap:6px}.field-2col{grid-template-columns:1fr 1fr}.field label{font-size:var(--fs-sm)}.metric-grid{grid-template-columns:1fr 1fr}.metric-value{font-size:var(--fs-lg)}.cb-table-mtd{font-size:10px}.cb-table-mtd thead tr.cb-mtd-cols th.cb-vertical{height:100px}}
+
+@media print{
+  .app-header,.app-nav,.actions-row,.btn,.nav-backdrop,.hdr-btn,.toast-container,.cb-toolbar-circuitos,.cb-btn-mini,.cb-detalle-toolbar{display:none !important}
+  .app{display:block}
+  .app-main{padding:0}
+  .module-body{grid-template-columns:1fr !important}
+  .panel-inputs{border-right:0 !important;border-bottom:1px solid var(--rule) !important;page-break-after:avoid}
+  .module.active{display:block !important}
+  .module-head{background:none;padding:20px 0}
+  body{background:white;font-size:10pt}
+  .trace-step-body{display:block !important}
+  .trace-step.closed .trace-step-body{display:block !important}
+  .trace-step-head::after{display:none}
+  .trace-step{page-break-inside:avoid}
+  .result-group{page-break-inside:avoid}
+  .cb-table-mtd{font-size:9pt;page-break-inside:auto}
+  .cb-table-mtd thead{display:table-header-group}
+  .cb-table-mtd tr{page-break-inside:avoid}
+  .cb-table-mtd thead tr.cb-mtd-cols th.cb-acciones{display:none}
+  .cb-table-mtd tbody td:last-child{display:none}
+  @page{margin:15mm 12mm;size:landscape}
+}
+
+.print-header{display:none}
+@media print{.print-header{display:block;margin-bottom:20pt;padding-bottom:10pt;border-bottom:2pt solid var(--ink)}.print-header h1{font-family:var(--font-display);font-size:18pt;margin:0 0 4pt}.print-header p{font-size:9pt;color:var(--ink-muted);margin:0;font-family:var(--font-mono)}}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+.stack{display:flex;flex-direction:column;gap:var(--s-3)}
+.row{display:flex;gap:var(--s-3);align-items:center}
+.text-muted{color:var(--ink-muted)}
+.text-mono{font-family:var(--font-mono)}
+.text-sm{font-size:var(--fs-sm)}
+.text-xs{font-size:var(--fs-xs)}
+.hidden{display:none !important}
+
+.module[data-accent="aero"]{--accent:var(--m-aero)}
+.module[data-accent="fv"]{--accent:var(--m-fv)}
+.module[data-accent="ev"]{--accent:var(--m-ev)}
+.module[data-accent="caldera"]{--accent:var(--m-cald)}
+.module[data-accent="ayudas"]{--accent:var(--m-ayudas)}
+.module[data-accent="cables"]{--accent:var(--m-cables)}
+.module[data-accent="legion"]{--accent:var(--m-legion)}
+.nav-item[data-accent="aero"] button.active{--accent:var(--m-aero)}
+.nav-item[data-accent="fv"] button.active{--accent:var(--m-fv)}
+.nav-item[data-accent="ev"] button.active{--accent:var(--m-ev)}
+.nav-item[data-accent="caldera"] button.active{--accent:var(--m-cald)}
+.nav-item[data-accent="ayudas"] button.active{--accent:var(--m-ayudas)}
+.nav-item[data-accent="cables"] button.active{--accent:var(--m-cables)}
+.nav-item[data-accent="legion"] button.active{--accent:var(--m-legion)}
+.home-card[data-accent="aero"]{--accent:var(--m-aero)}
+.home-card[data-accent="fv"]{--accent:var(--m-fv)}
+.home-card[data-accent="ev"]{--accent:var(--m-ev)}
+.home-card[data-accent="caldera"]{--accent:var(--m-cald)}
+.home-card[data-accent="ayudas"]{--accent:var(--m-ayudas)}
+.home-card[data-accent="cables"]{--accent:var(--m-cables)}
+.home-card[data-accent="legion"]{--accent:var(--m-legion)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <button class="hdr-btn hdr-menu" onclick="toggleNav()" aria-label="Menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+    <div class="brand">
+      <div class="brand-mark">EE</div>
+      <div class="brand-text">
+        <strong>Suite de Cálculo</strong>
+        <span>Euskal Energy · Ingeniería</span>
+      </div>
+    </div>
+    <div class="app-header-actions">
+      <button class="hdr-btn" onclick="exportAll()" title="Exportar todos los cálculos a JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Exportar</span>
+      </button>
+      <button class="hdr-btn" onclick="window.print()" title="Imprimir cálculo actual o exportar a PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Imprimir</span>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" onclick="toggleNav()"></div>
+  <nav class="app-nav">
+    <h3 class="nav-label">Módulos</h3>
+    <ul class="nav-list">
+      <li class="nav-item"><button data-target="home"><span class="idx">00</span><span>Inicio</span></button></li>
+      <li class="nav-item" data-accent="aero"><button data-target="aerotermia"><span class="idx">01</span><span>Aerotermia + ACS</span></button></li>
+      <li class="nav-item" data-accent="fv"><button data-target="fotovoltaica"><span class="idx">02</span><span>Fotovoltaica</span></button></li>
+      <li class="nav-item" data-accent="ev"><button data-target="ev"><span class="idx">03</span><span>Recarga VE</span></button></li>
+      <li class="nav-item" data-accent="caldera"><button data-target="caldera"><span class="idx">04</span><span>Caldera / Biomasa</span></button></li>
+      <li class="nav-item" data-accent="ayudas"><button data-target="ayudas"><span class="idx">05</span><span>Ayudas EVE + CAE</span></button></li>
+      <li class="nav-item" data-accent="cables"><button data-target="cables"><span class="idx">06</span><span>Cables REBT</span></button></li>
+      <li class="nav-item" data-accent="legion"><button data-target="legionella"><span class="idx">07</span><span>Legionella</span></button></li>
+    </ul>
+    <div class="nav-foot">
+      <strong>Normativa de referencia</strong>
+      CTE DB-HE · RITE · REBT · RD&nbsp;487/2022 · UNE 100030 · RD&nbsp;36/2023
+      <br><br>
+      Los valores se guardan localmente en tu navegador. Para exportar usa los botones de la cabecera.
+    </div>
+  </nav>
+  <main class="app-main">
+    <div class="print-header">
+      <h1 id="printTitle">Cálculo Técnico · Euskal Energy</h1>
+      <p id="printMeta">—</p>
+    </div>
+    <section class="module active" id="module-home">
+      <div class="home-hero">
+        <div class="eyebrow">v1.1 · Mayo 2026</div>
+        <h1>Cálculo técnico riguroso para <em>instalaciones energéticas</em>.</h1>
+        <p>Siete calculadoras con trazabilidad paso a paso según CTE, RITE y REBT. Aerotermia, fotovoltaica, puntos de recarga, calderas, ayudas EVE y CAE, caídas de tensión y prevención de legionella. Todo en un único archivo, sin servidor, sin registro.</p>
+      </div>
+      <div class="home-grid" id="homeGrid"></div>
+    </section>
+    <section class="module" id="module-aerotermia" data-accent="aero"></section>
+    <section class="module" id="module-fotovoltaica" data-accent="fv"></section>
+    <section class="module" id="module-ev" data-accent="ev"></section>
+    <section class="module" id="module-caldera" data-accent="caldera"></section>
+    <section class="module" id="module-ayudas" data-accent="ayudas"></section>
+    <section class="module" id="module-cables" data-accent="cables"></section>
+    <section class="module" id="module-legionella" data-accent="legion"></section>
+  </main>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script>
+const PROVINCIAS = [
+  { id:'bilbao',nombre:'Bizkaia · Bilbao',GDA:1400,Tmin:-1,Tagua:12,zonaCTE:'C1',HSP:3.7,lat:43.26 },
+  { id:'donostia',nombre:'Gipuzkoa · Donostia',GDA:1550,Tmin:-2,Tagua:12,zonaCTE:'C1',HSP:3.5,lat:43.32 },
+  { id:'vitoria',nombre:'Araba · Vitoria-Gasteiz',GDA:2600,Tmin:-6,Tagua:10,zonaCTE:'D1',HSP:3.9,lat:42.85 },
+  { id:'pamplona',nombre:'Navarra · Pamplona',GDA:2300,Tmin:-5,Tagua:10,zonaCTE:'D1',HSP:4.0,lat:42.82 },
+  { id:'logrono',nombre:'La Rioja · Logroño',GDA:2100,Tmin:-4,Tagua:11,zonaCTE:'D2',HSP:4.3,lat:42.46 },
+  { id:'santander',nombre:'Cantabria · Santander',GDA:1450,Tmin:-1,Tagua:12,zonaCTE:'C1',HSP:3.6,lat:43.46 },
+  { id:'burgos',nombre:'Burgos',GDA:3000,Tmin:-7,Tagua:9,zonaCTE:'E1',HSP:4.1,lat:42.34 },
+  { id:'madrid',nombre:'Madrid',GDA:1940,Tmin:-3,Tagua:11,zonaCTE:'D3',HSP:4.7,lat:40.41 },
+  { id:'barcelona',nombre:'Barcelona',GDA:1100,Tmin:2,Tagua:13,zonaCTE:'C2',HSP:4.4,lat:41.38 },
+  { id:'valencia',nombre:'Valencia',GDA:900,Tmin:3,Tagua:14,zonaCTE:'B3',HSP:4.8,lat:39.47 },
+  { id:'sevilla',nombre:'Sevilla',GDA:850,Tmin:4,Tagua:15,zonaCTE:'B4',HSP:5.1,lat:37.39 },
+  { id:'malaga',nombre:'Málaga',GDA:500,Tmin:5,Tagua:15,zonaCTE:'A3',HSP:5.0,lat:36.72 },
+];
+const SIGMA_90 = { Cu: 44, Al: 28 };
+const IADM_CU_B1_XLPE = { 1.5:19,2.5:26,4:35,6:45,10:61,16:81,25:106,35:131,50:158,70:200,95:241,120:278,150:318,185:362,240:424,300:486 };
+const IADM_CU_B1_PVC = { 1.5:14.5,2.5:19.5,4:26,6:34,10:46,16:61,25:80,35:99,50:119,70:151,95:182,120:210,150:240,185:273,240:321,300:367 };
+const SECCIONES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+const COMBUSTIBLES = {
+  gas_natural:{nombre:'Gas Natural',PCI:10.83,unidad:'kWh/Nm³',precio:0.085,co2:0.202,rend_caldera:0.95},
+  glp:{nombre:'GLP (propano)',PCI:12.88,unidad:'kWh/kg',precio:0.130,co2:0.231,rend_caldera:0.92},
+  gasoleo:{nombre:'Gasóleo C',PCI:10.28,unidad:'kWh/L',precio:0.120,co2:0.287,rend_caldera:0.92},
+  pellet:{nombre:'Pellet',PCI:4.90,unidad:'kWh/kg',precio:0.065,co2:0.018,rend_caldera:0.90},
+  astilla:{nombre:'Astilla',PCI:3.50,unidad:'kWh/kg',precio:0.045,co2:0.018,rend_caldera:0.85},
+  electricidad:{nombre:'Electricidad (efecto Joule)',PCI:1,unidad:'kWh',precio:0.18,co2:0.190,rend_caldera:1.00},
+};
+
+const $ = (sel,ctx=document) => ctx.querySelector(sel);
+const $$ = (sel,ctx=document) => Array.from(ctx.querySelectorAll(sel));
+function fmt(n,dec=2){ if(n===null||n===undefined||isNaN(n)) return '—'; if(!isFinite(n)) return '∞'; return Number(n).toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function fmt0(n){return fmt(n,0)} function fmt1(n){return fmt(n,1)} function fmtEUR(n){return fmt(n,2)+' €'}
+function toast(msg,type='info'){
+  const cont=$('#toastContainer'); const el=document.createElement('div');
+  el.className='toast'+(type==='err'?' err':type==='ok'?' ok':'');
+  el.innerHTML=(type==='err'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>':type==='ok'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>')+'<span>'+msg+'</span>';
+  cont.appendChild(el); setTimeout(()=>el.remove(),3200);
+}
+function saveState(module,data){ try{localStorage.setItem('ee_calc_'+module,JSON.stringify(data))}catch(e){} }
+function loadState(module){ try{const raw=localStorage.getItem('ee_calc_'+module); return raw?JSON.parse(raw):null}catch(e){return null} }
+
+function navigateTo(target){
+  $$('.module').forEach(m=>m.classList.remove('active'));
+  $$('.nav-item button').forEach(b=>b.classList.remove('active'));
+  const mod=$('#module-'+target); if(!mod) return;
+  mod.classList.add('active');
+  const btn=$(`.nav-item button[data-target="${target}"]`); if(btn) btn.classList.add('active');
+  $('.app-nav').classList.remove('open'); $('.nav-backdrop').classList.remove('show');
+  updatePrintHeader(target); window.scrollTo(0,0);
+}
+function updatePrintHeader(target){
+  const titles={home:'Suite de Cálculo · Euskal Energy',aerotermia:'Cálculo de Aerotermia + ACS',fotovoltaica:'Cálculo de Instalación Fotovoltaica',ev:'Cálculo de Puntos de Recarga VE',caldera:'Cálculo de Caldera · Condensación/Biomasa',ayudas:'Ayudas EVE + Certificados CAE',cables:'Cuadro Resumen de Cálculo de Circuitos · REBT ITC-BT-19',legionella:'Prevención de Legionella · ACS'};
+  $('#printTitle').textContent=titles[target]||titles.home;
+  const d=new Date();
+  $('#printMeta').textContent='Generado '+d.toLocaleString('es-ES')+' · Euskal Energy · Ingeniería Técnica';
+}
+function toggleNav(){ $('.app-nav').classList.toggle('open'); $('.nav-backdrop').classList.toggle('show'); }
+
+const MODULES_META = [
+  { id:'aerotermia',idx:'01',accent:'aero',title:'Aerotermia + ACS',desc:'Potencia térmica por grados-día, demanda de ACS según CTE DB-HE4, consumo eléctrico bombas de calor.',refs:'CTE DB-HE1 / HE4 · RITE' },
+  { id:'fotovoltaica',idx:'02',accent:'fv',title:'Fotovoltaica',desc:'Producción anual, autoconsumo, excedentes, dimensionado de cables DC y AC con caída de tensión.',refs:'RD 244/2019 · IEC 62548' },
+  { id:'ev',idx:'03',accent:'ev',title:'Recarga VE',desc:'Dimensionado SPL según simultaneidad, protecciones, sección cable alimentación general.',refs:'ITC-BT-52' },
+  { id:'caldera',idx:'04',accent:'caldera',title:'Caldera · Condensación/Biomasa',desc:'Consumo de combustible, coste anual y emisiones. Comparativa entre combustibles.',refs:'RITE · UNE-EN 303-5' },
+  { id:'ayudas',idx:'05',accent:'ayudas',title:'Ayudas EVE + CAE',desc:'Cuantía subvención EVE por módulo, tep ahorradas y valor de mercado de los Certificados CAE.',refs:'Plan Renove EVE · RD 36/2023' },
+  { id:'cables',idx:'06',accent:'cables',title:'Cables REBT',desc:'Cuadro resumen multi-circuito con formato MTD. Análisis comparativo por sección y selector visual.',refs:'REBT ITC-BT-19' },
+  { id:'legionella',idx:'07',accent:'legion',title:'Legionella · ACS',desc:'Volumen de acumulador, tiempo de recuperación y verificación de temperaturas.',refs:'RD 487/2022 · UNE 100030' },
+];
+
+function renderHome(){
+  const grid=$('#homeGrid');
+  grid.innerHTML=MODULES_META.map(m=>`<button class="home-card" data-accent="${m.accent}" onclick="navigateTo('${m.id}')"><div class="go-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div><div class="idx-label">— ${m.idx} / 07</div><h3>${m.title}</h3><p>${m.desc}</p><div class="refs">${m.refs}</div></button>`).join('');
+}
+
+function exportAll(){
+  const all={};
+  MODULES_META.forEach(m=>{ const d=loadState(m.id); if(d) all[m.id]=d; });
+  if(Object.keys(all).length===0){ toast('No hay cálculos guardados todavía. Ejecuta al menos un cálculo.','err'); return; }
+  all._meta={ exported:new Date().toISOString(), app:'Euskal Energy · Suite de Cálculo', version:'1.1' };
+  const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download='euskal-energy-calc-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  URL.revokeObjectURL(url); toast('Exportación descargada correctamente','ok');
+}
+
+function field(id,label,opts={}){
+  const{unit='',type='number',step='any',min,max,value='',help=''}=opts;
+  const hint=help?`<span class="hint" title="${help.replace(/"/g,'&quot;')}">?</span>`:'';
+  const minAttr=(min!==undefined)?` min="${min}"`:''; const maxAttr=(max!==undefined)?` max="${max}"`:'';
+  const unitSpan=unit?`<span class="unit">${unit}</span>`:'';
+  return `<div class="field"><label for="${id}">${label}${hint}</label><div class="field-control"><input class="input" type="${type}" id="${id}" step="${step}"${minAttr}${maxAttr} value="${value}">${unitSpan}</div></div>`;
+}
+function selectField(id,label,options,selected='',help=''){
+  const hint=help?`<span class="hint" title="${help.replace(/"/g,'&quot;')}">?</span>`:'';
+  return `<div class="field"><label for="${id}">${label}${hint}</label><div class="field-control"><select class="select" id="${id}">${options.map(o=>`<option value="${o.value}"${o.value===selected?' selected':''}>${o.label}</option>`).join('')}</select></div></div>`;
+}
+function provinciaOptions(){ return PROVINCIAS.map(p=>({value:p.id,label:p.nombre})); }
+function provinciaData(id){ return PROVINCIAS.find(p=>p.id===id)||PROVINCIAS[0]; }
+
+function renderTrace(steps){
+  if(!steps||!steps.length) return '';
+  return `<div class="trace-head"><h4 class="trace-title">Trazabilidad del cálculo</h4><button class="trace-toggle" onclick="toggleAllTrace(this)">Plegar todos</button></div><div class="trace-list">${steps.map((s,i)=>`<div class="trace-step"><button class="trace-step-head" onclick="this.parentElement.classList.toggle('closed')"><span class="trace-step-idx">${String(i+1).padStart(2,'0')}</span><span class="trace-step-desc">${s.desc}</span><span class="trace-step-result">${s.result}</span></button><div class="trace-step-body">${s.formula?`<pre class="trace-formula">${s.formula}</pre>`:''}${s.ref?`<div class="trace-ref"><strong>Ref:</strong> ${s.ref}</div>`:''}${s.note?`<div class="trace-ref">${s.note}</div>`:''}</div></div>`).join('')}</div>`;
+}
+function toggleAllTrace(btn){
+  const list=btn.closest('.panel-results').querySelector('.trace-list');
+  const steps=list.querySelectorAll('.trace-step');
+  const anyOpen=Array.from(steps).some(s=>!s.classList.contains('closed'));
+  steps.forEach(s=>s.classList.toggle('closed',anyOpen));
+  btn.textContent=anyOpen?'Desplegar todos':'Plegar todos';
+}
+function num(id,def=0){ const el=document.getElementById(id); if(!el) return def; const v=parseFloat(el.value); return isNaN(v)?def:v; }
+function val(id,def=''){ const el=document.getElementById(id); return el?(el.value||def):def; }
+function emptyState(msg){ return `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg><p><em>Sin cálculo</em><br>${msg}</p></div>`; }
+
+document.addEventListener('click',e=>{
+  const navBtn=e.target.closest('.nav-item button');
+  if(navBtn){ const t=navBtn.getAttribute('data-target'); if(t) navigateTo(t); }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('.panel-inputs input')){
+    const btn=e.target.closest('.panel-inputs').querySelector('.btn-primary');
+    if(btn) btn.click();
+  }
+});
+
+const MODULES_INIT = [];
+function init(){
+  renderHome();
+  MODULES_INIT.forEach(fn=>{ try{fn()}catch(e){console.error(e)} });
+  navigateTo('home');
+}
+
+/* MODULO 01 AEROTERMIA */
+MODULES_INIT.push(function initAerotermia(){
+  const M=$('#module-aerotermia');
+  const U_PRESETS={excelente:{label:'Excelente · vivienda NZEB / obra nueva 2019+',U:0.28,factorForma:1.4},buena:{label:'Buena · reformada con aislamiento reciente',U:0.42,factorForma:1.5},media:{label:'Media · construcción 1990-2006',U:0.65,factorForma:1.5},deficiente:{label:'Deficiente · sin aislamiento / años 70-80',U:1.10,factorForma:1.6}};
+  const USOS={vivienda:{label:'Vivienda',hFunc:1800,Tint:21,litrosPP:28},oficina:{label:'Oficina',hFunc:1600,Tint:21,litrosPP:3},hotel:{label:'Hotel 3-4*',hFunc:2200,Tint:22,litrosPP:55},hospital:{label:'Clínica / Hospital',hFunc:2400,Tint:22,litrosPP:55},restaurante:{label:'Restaurante',hFunc:1800,Tint:21,litrosPP:15},gimnasio:{label:'Centro deportivo',hFunc:2000,Tint:21,litrosPP:30}};
+  const BOMBAS={aire_agua_alta:{label:'Aire-Agua · alta Tª (radiadores 55°C)',scop:2.8,scopACS:2.4},aire_agua_baja:{label:'Aire-Agua · baja Tª (suelo radiante)',scop:4.0,scopACS:2.8},aire_aire:{label:'Aire-Aire (multisplit)',scop:3.8,scopACS:null},geotermia:{label:'Geotermia (agua-agua)',scop:4.8,scopACS:3.2}};
+  const COMBUSTIBLE_ANTERIOR={ninguno:{label:'Sin sistema previo (obra nueva)',precio:0,eficiencia:1,co2:0},gas_natural:{label:'Gas natural',precio:0.085,eficiencia:0.85,co2:0.202},gasoleo:{label:'Gasóleo C',precio:0.120,eficiencia:0.85,co2:0.287},glp:{label:'GLP (propano)',precio:0.130,eficiencia:0.85,co2:0.231},electricidad:{label:'Electricidad directa (efecto Joule)',precio:0.180,eficiencia:1.00,co2:0.190}};
+  M.innerHTML=`
+    <div class="module-head"><div class="module-tag">Módulo 01 · Climatización</div><h2 class="module-title">Aerotermia + ACS</h2><p class="module-sub">Cálculo de demanda por grados-día CTE y ACS normativa. El consumo eléctrico se deriva del SCOP real: demanda ÷ SCOP.</p></div>
+    <div class="module-body">
+      <div class="panel-inputs">
+        <div class="section"><h4 class="section-title" data-idx="A">Ubicación y uso</h4>
+          ${selectField('a_provincia','Provincia',provinciaOptions(),'bilbao','Determina GDA, Tª mínima de diseño y Tª media de agua de red')}
+          ${selectField('a_uso','Tipo de edificio',Object.entries(USOS).map(([k,v])=>({value:k,label:v.label})),'vivienda')}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="B">Envolvente térmica</h4>
+          ${field('a_area','Superficie útil',{unit:'m²',value:120,min:10})}
+          ${selectField('a_calidad','Calidad envolvente',Object.entries(U_PRESETS).map(([k,v])=>({value:k,label:v.label})),'media','Aplica transmitancia media típica.')}
+          ${field('a_u','Transmitancia media U',{unit:'W/m²K',value:0.65,min:0.1,max:3,step:0.01,help:'Media ponderada CTE DB-HE1'})}
+          ${field('a_ff','Factor de forma (A_env / A_útil)',{unit:'—',value:1.5,min:1,max:3,step:0.1,help:'Típico 1.5 vivienda compacta, 1.8 aislada'})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="C">ACS (DB-HE4)</h4>
+          ${field('a_ocupantes','Ocupantes / usuarios',{unit:'pax',value:4,min:1,max:500,step:1})}
+          ${field('a_litros','Consumo ACS por persona',{unit:'L/pax·día',value:28,min:3,max:120,help:'CTE DB-HE4 tabla a'})}
+          ${field('a_tref','Tª preparación ACS',{unit:'°C',value:60,min:50,max:80,help:'Mínimo 60°C RD 487/2022'})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="D">Bomba de calor</h4>
+          ${selectField('a_bomba','Tipo de equipo',Object.entries(BOMBAS).map(([k,v])=>({value:k,label:v.label})),'aire_agua_baja')}
+          ${field('a_scop','SCOP calefacción',{unit:'—',value:4.0,min:2,max:6,step:0.1,help:'SCOP declarado por fabricante EN 14825'})}
+          ${field('a_scopacs','SCOP ACS',{unit:'—',value:2.8,min:1.5,max:5,step:0.1,help:'Normalmente 0,7-0,8 × SCOP calefacción'})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="E">Económico</h4>
+          ${selectField('a_sist_ant','Sistema a sustituir',Object.entries(COMBUSTIBLE_ANTERIOR).map(([k,v])=>({value:k,label:v.label})),'gas_natural')}
+          ${field('a_precio_elec','Precio electricidad',{unit:'€/kWh',value:0.17,min:0.05,max:0.50,step:0.001})}
+          ${field('a_precio_ant','Precio combustible sustituido',{unit:'€/kWh',value:0.085,min:0,max:0.50,step:0.001})}
+          ${field('a_coef_seg','Coeficiente seguridad potencia',{unit:'—',value:1.15,min:1,max:1.5,step:0.05})}
+        </div>
+        <button class="btn btn-primary" onclick="calcAerotermia()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Calcular</button>
+      </div>
+      <div class="panel-results" id="a_results">${emptyState('Introduce los datos de envolvente, ACS y equipo. El cálculo usa grados-día CTE y SCOP real del equipo.')}</div>
+    </div>`;
+  M.querySelector('#a_uso').addEventListener('change',e=>{ const u=USOS[e.target.value]; if(u){$('#a_litros').value=u.litrosPP} });
+  M.querySelector('#a_calidad').addEventListener('change',e=>{ const p=U_PRESETS[e.target.value]; if(p){$('#a_u').value=p.U;$('#a_ff').value=p.factorForma} });
+  M.querySelector('#a_bomba').addEventListener('change',e=>{ const b=BOMBAS[e.target.value]; if(b){$('#a_scop').value=b.scop; if(b.scopACS)$('#a_scopacs').value=b.scopACS; else $('#a_scopacs').value=b.scop} });
+  M.querySelector('#a_sist_ant').addEventListener('change',e=>{ const c=COMBUSTIBLE_ANTERIOR[e.target.value]; if(c)$('#a_precio_ant').value=c.precio });
+  const saved=loadState('aerotermia');
+  if(saved&&saved.inputs){ Object.entries(saved.inputs).forEach(([k,v])=>{const el=document.getElementById(k); if(el) el.value=v}); }
+});
+
+window.calcAerotermia=function(){
+  const provinciaId=val('a_provincia','bilbao'); const prov=provinciaData(provinciaId);
+  const usoId=val('a_uso','vivienda');
+  const uso={vivienda:{Tint:21,hFunc:1800},oficina:{Tint:21,hFunc:1600},hotel:{Tint:22,hFunc:2200},hospital:{Tint:22,hFunc:2400},restaurante:{Tint:21,hFunc:1800},gimnasio:{Tint:21,hFunc:2000}}[usoId];
+  const A_util=num('a_area',120); const U=num('a_u',0.65); const FF=num('a_ff',1.5); const A_env=A_util*FF;
+  const n_ocup=num('a_ocupantes',4); const lpp=num('a_litros',28); const Tref=num('a_tref',60);
+  const scop=num('a_scop',4.0); const scopacs=num('a_scopacs',2.8);
+  const sistAntId=val('a_sist_ant','gas_natural');
+  const SIST_ANT={ninguno:{precio:0,eficiencia:1,co2:0,label:'Obra nueva'},gas_natural:{precio:0.085,eficiencia:0.85,co2:0.202,label:'Gas natural'},gasoleo:{precio:0.120,eficiencia:0.85,co2:0.287,label:'Gasóleo C'},glp:{precio:0.130,eficiencia:0.85,co2:0.231,label:'GLP'},electricidad:{precio:0.180,eficiencia:1.00,co2:0.190,label:'Electricidad directa'}}[sistAntId];
+  const p_elec=num('a_precio_elec',0.17); const p_ant=num('a_precio_ant',0.085); const coefSeg=num('a_coef_seg',1.15);
+  const CO2_ELEC=0.190;
+  const warns=[];
+  if(U>1.5) warns.push('Transmitancia >1,5 W/m²K: envolvente muy deficiente.');
+  if(scop>5&&sistAntId!=='ninguno') warns.push('SCOP >5 poco realista en clima continental.');
+  if(Tref<60) warns.push('Tª de acumulación <60°C incumple RD 487/2022.');
+  const Q_cal_anual=(U*A_env*prov.GDA*24)/1000;
+  const deltaT_proyecto=uso.Tint-prov.Tmin;
+  const P_cal=(U*A_env*deltaT_proyecto*coefSeg)/1000;
+  const V_diario=n_ocup*lpp; const deltaT_agua=Tref-prov.Tagua;
+  const Q_ACS_dia=V_diario*deltaT_agua*4.186/3600; const Q_ACS_anual=Q_ACS_dia*365;
+  const Q_ACS_pico=Q_ACS_dia*0.20;
+  const Q_total=Q_cal_anual+Q_ACS_anual;
+  const P_equipo=Math.max(P_cal,Q_ACS_pico);
+  const E_elec_cal=Q_cal_anual/scop; const E_elec_ACS=Q_ACS_anual/scopacs;
+  const E_elec_total=E_elec_cal+E_elec_ACS;
+  const coste_aero=E_elec_total*p_elec;
+  const E_final_ant=sistAntId==='ninguno'?0:Q_total/SIST_ANT.eficiencia;
+  const coste_ant=E_final_ant*p_ant;
+  const ahorro_anual=coste_ant-coste_aero;
+  const CO2_aero=E_elec_total*CO2_ELEC; const CO2_ant=E_final_ant*SIST_ANT.co2;
+  const CO2_evitado=CO2_ant-CO2_aero;
+  const steps=[
+    {desc:'Superficie de envolvente',formula:`A_env = A_útil × ff = ${fmt0(A_util)} × ${fmt1(FF)} = ${fmt0(A_env)} m²`,result:`${fmt0(A_env)} m²`},
+    {desc:'Demanda anual calefacción (grados-día)',formula:`Q_cal = U × A_env × GDA × 24 / 1000 = ${fmt(U,2)} × ${fmt0(A_env)} × ${fmt0(prov.GDA)} × 24 / 1000 = ${fmt0(Q_cal_anual)} kWh/año`,result:`${fmt0(Q_cal_anual)} kWh/año`,ref:`CTE DB-HE1 · GDA${prov.GDA} (${prov.nombre})`},
+    {desc:'Potencia térmica calefacción',formula:`P_cal = U × A_env × ΔT × k_seg / 1000 = ${fmt(U,2)} × ${fmt0(A_env)} × ${uso.Tint - prov.Tmin} × ${fmt(coefSeg,2)} / 1000 = ${fmt1(P_cal)} kW`,result:`${fmt1(P_cal)} kW`,ref:`T_min ${prov.Tmin}°C`},
+    {desc:'Demanda anual ACS',formula:`V = ${n_ocup} × ${lpp} = ${fmt0(V_diario)} L/día · Q_día = V × ΔT × 4,186 / 3600 = ${fmt1(Q_ACS_dia)} kWh/día · Q_año = ${fmt0(Q_ACS_anual)} kWh`,result:`${fmt0(Q_ACS_anual)} kWh/año`,ref:'CTE DB-HE4'},
+    {desc:'Potencia equipo',formula:`P = máx(P_cal, P_ACS_pico) = máx(${fmt1(P_cal)}; ${fmt1(Q_ACS_pico)}) = ${fmt1(P_equipo)} kW`,result:`${fmt1(P_equipo)} kW`},
+    {desc:'Consumo eléctrico anual',formula:`E_e = Q_cal/SCOP + Q_ACS/SCOP_ACS = ${fmt0(Q_cal_anual)}/${fmt1(scop)} + ${fmt0(Q_ACS_anual)}/${fmt1(scopacs)} = ${fmt0(E_elec_total)} kWh/año`,result:`${fmt0(E_elec_total)} kWh/año`,ref:'EN 14825'},
+    sistAntId!=='ninguno'?{desc:'Ahorro económico anual',formula:`Ahorro = C_ant − C_aero = ${fmtEUR(coste_ant)} − ${fmtEUR(coste_aero)} = ${fmtEUR(ahorro_anual)}`,result:fmtEUR(ahorro_anual)}:null,
+    {desc:'CO₂ evitado',formula:`ΔCO₂ = ${fmt0(CO2_evitado)} kg/año`,result:`${fmt0(CO2_evitado)} kgCO₂/año`,ref:'Factores MITECO 2024'},
+  ].filter(Boolean);
+  const warnsHTML=warns.map(w=>`<div class="alert alert-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div>${w}</div></div>`).join('');
+  $('#a_results').innerHTML=`${warnsHTML}
+    <div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Dimensionado térmico</h3><div class="result-group-meta">${prov.nombre} · ${uso.Tint}°C int. · GDA ${prov.GDA}</div></div>
+      <div class="metric-grid">
+        <div class="metric accent"><span class="metric-label">Potencia equipo</span><span class="metric-value">${fmt1(P_equipo)}<span class="unit-suffix">kW</span></span><span class="metric-note">${fmt1(P_equipo/A_util*1000)} W/m² · seg. ×${fmt(coefSeg,2)}</span></div>
+        <div class="metric"><span class="metric-label">Demanda calefacción</span><span class="metric-value">${fmt0(Q_cal_anual)}<span class="unit-suffix">kWh/año</span></span><span class="metric-note">${fmt0(Q_cal_anual/A_util)} kWh/m²·año</span></div>
+        <div class="metric"><span class="metric-label">Demanda ACS</span><span class="metric-value">${fmt0(Q_ACS_anual)}<span class="unit-suffix">kWh/año</span></span><span class="metric-note">${fmt0(V_diario)} L/día @ ${Tref}°C</span></div>
+        <div class="metric"><span class="metric-label">Consumo eléctrico</span><span class="metric-value">${fmt0(E_elec_total)}<span class="unit-suffix">kWh/año</span></span><span class="metric-note">SCOP global ${fmt(Q_total/E_elec_total,2)}</span></div>
+      </div>
+    </div>
+    ${sistAntId!=='ninguno'?`<div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Análisis económico</h3><div class="result-group-meta">vs ${SIST_ANT.label}</div></div>
+      <div class="metric-grid">
+        <div class="metric"><span class="metric-label">Coste anual actual</span><span class="metric-value">${fmt(coste_ant,2)}<span class="unit-suffix">€/año</span></span></div>
+        <div class="metric"><span class="metric-label">Coste anual aerotermia</span><span class="metric-value">${fmt(coste_aero,2)}<span class="unit-suffix">€/año</span></span></div>
+        <div class="metric ${ahorro_anual>0?'ok':'warn'} highlight"><span class="metric-label">Ahorro anual</span><span class="metric-value">${fmt(ahorro_anual,2)}<span class="unit-suffix">€/año</span></span></div>
+        <div class="metric ${CO2_evitado>0?'ok':'warn'}"><span class="metric-label">CO₂ evitado</span><span class="metric-value">${fmt0(CO2_evitado/1000)}<span class="unit-suffix">t/año</span></span></div>
+      </div>
+    </div>`:''}
+    ${renderTrace(steps)}
+    <div class="actions-row"><button class="btn btn-secondary" onclick="navigateTo('ayudas')">→ Calcular ayudas para ${fmt1(P_equipo)} kW</button></div>`;
+  saveState('aerotermia',{inputs:{a_provincia:provinciaId,a_uso:usoId,a_area:A_util,a_u:U,a_ff:FF,a_ocupantes:n_ocup,a_litros:lpp,a_tref:Tref,a_scop:scop,a_scopacs:scopacs,a_sist_ant:sistAntId,a_precio_elec:p_elec,a_precio_ant:p_ant,a_coef_seg:coefSeg,a_calidad:val('a_calidad','media'),a_bomba:val('a_bomba','aire_agua_baja')},results:{P_equipo,Q_cal_anual,Q_ACS_anual,E_elec_total,ahorro_anual,CO2_evitado,coste_ant,coste_aero,P_cal}});
+  toast('Cálculo completado','ok');
+};
+
+/* MODULO 02 FOTOVOLTAICA */
+MODULES_INIT.push(function initFotovoltaica(){
+  const M=$('#module-fotovoltaica');
+  const ACIMUT={s:{label:'Sur (α=0°)',factor:1.00},se:{label:'Sudeste (α=-45°)',factor:0.95},so:{label:'Sudoeste (α=+45°)',factor:0.95},e:{label:'Este (α=-90°)',factor:0.83},o:{label:'Oeste (α=+90°)',factor:0.83},ene:{label:'Norte (NO recomendado)',factor:0.60}};
+  M.innerHTML=`
+    <div class="module-head"><div class="module-tag">Módulo 02 · Generación</div><h2 class="module-title">Fotovoltaica de autoconsumo</h2><p class="module-sub">Producción anual por HSP, dimensionado DC y AC por caída de tensión, balance económico con compensación de excedentes RD 244/2019.</p></div>
+    <div class="module-body">
+      <div class="panel-inputs">
+        <div class="section"><h4 class="section-title" data-idx="A">Instalación</h4>
+          ${selectField('fv_provincia','Provincia',provinciaOptions(),'bilbao')}
+          ${field('fv_kwp','Potencia pico instalada',{unit:'kWp',value:5.0,min:0.5,max:500,step:0.1})}
+          ${selectField('fv_acimut','Orientación',Object.entries(ACIMUT).map(([k,v])=>({value:k,label:v.label})),'s')}
+          ${field('fv_incl','Inclinación módulos',{unit:'°',value:30,min:0,max:90,step:1,help:'Óptimo: latitud − 10°'})}
+          ${field('fv_pr','Performance Ratio',{unit:'—',value:0.80,min:0.5,max:0.95,step:0.01,help:'Típico 0,75-0,85 (EN 61724)'})}
+          ${field('fv_hsp_manual','HSP manual (opcional)',{unit:'h/día',value:0,min:0,max:7,step:0.01,help:'Dejar 0 para usar valor provincia'})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="B">Consumo y tarifa</h4>
+          ${field('fv_consumo','Consumo anual',{unit:'kWh/año',value:4200,min:500})}
+          ${field('fv_autocons','% autoconsumo instantáneo',{unit:'%',value:35,min:5,max:100,step:1,help:'Sin batería: 25-40%. Con batería: 60-85%'})}
+          ${field('fv_p_compra','Precio compra electricidad',{unit:'€/kWh',value:0.17,min:0.05,max:0.50,step:0.001})}
+          ${field('fv_p_venta','Compensación excedentes',{unit:'€/kWh',value:0.07,min:0,max:0.20,step:0.001})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="C">Cableado DC</h4>
+          ${field('fv_v_string','Tensión DC string (Vmpp)',{unit:'V',value:400,min:100,max:1500,step:5})}
+          ${field('fv_i_string','Intensidad DC string (Impp)',{unit:'A',value:11,min:1,max:30,step:0.1})}
+          ${field('fv_l_dc','Longitud cable DC',{unit:'m',value:20,min:1,max:300,step:1})}
+          ${field('fv_eu_dc','Caída tensión máx DC',{unit:'%',value:1.5,min:0.5,max:3,step:0.1,help:'IEC 62548: ≤1,5%'})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="D">Cableado AC</h4>
+          ${field('fv_p_inv','Potencia inversor',{unit:'kW',value:5.0,min:0.5,max:500,step:0.1})}
+          <div class="field"><label>Tipo red</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="fv_red" value="mono" checked><span>Monofásica 230V</span></label><label><input type="radio" name="fv_red" value="tri"><span>Trifásica 400V</span></label></div></div></div>
+          ${field('fv_l_ac','Longitud cable AC',{unit:'m',value:15,min:1,max:300})}
+          ${field('fv_eu_ac','Caída tensión máx AC',{unit:'%',value:1.5,min:0.5,max:3,step:0.1})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="E">Económico</h4>
+          ${field('fv_inversion','Inversión total IVA incl.',{unit:'€',value:9000,min:500})}
+          ${field('fv_mantenim','Mantenimiento anual',{unit:'€/año',value:50,min:0,max:2000})}
+        </div>
+        <button class="btn btn-primary" onclick="calcFotovoltaica()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Calcular</button>
+      </div>
+      <div class="panel-results" id="fv_results">${emptyState('Introduce potencia pico, consumo anual y longitudes de cable. El cálculo genera producción, ahorro, dimensionado DC/AC y payback.')}</div>
+    </div>`;
+  const saved=loadState('fotovoltaica');
+  if(saved&&saved.inputs){
+    Object.entries(saved.inputs).forEach(([k,v])=>{
+      if(k==='fv_red'){const r=document.querySelector(`input[name="fv_red"][value="${v}"]`); if(r) r.checked=true;}
+      else{const el=document.getElementById(k); if(el) el.value=v;}
+    });
+  }
+});
+
+window.calcFotovoltaica=function(){
+  const ACIMUT={s:1.00,se:0.95,so:0.95,e:0.83,o:0.83,ene:0.60};
+  function factorInclinacion(inc,lat=42.8){const opt=lat-10; const d=Math.abs(inc-opt); if(d<=5)return 1.00; if(d<=15)return 0.98; if(d<=25)return 0.94; if(d<=35)return 0.87; return 0.80;}
+  const provId=val('fv_provincia','bilbao'); const prov=provinciaData(provId);
+  const kWp=num('fv_kwp',5); const acimut=val('fv_acimut','s'); const incl=num('fv_incl',30);
+  const PR=num('fv_pr',0.80); const HSP_manual=num('fv_hsp_manual',0); const HSP=HSP_manual>0?HSP_manual:prov.HSP;
+  const consumo=num('fv_consumo',4200); const pct_auto=num('fv_autocons',35)/100;
+  const p_compra=num('fv_p_compra',0.17); const p_venta=num('fv_p_venta',0.07);
+  const V_dc=num('fv_v_string',400); const I_dc=num('fv_i_string',11);
+  const L_dc=num('fv_l_dc',20); const eu_dc_max=num('fv_eu_dc',1.5);
+  const P_inv=num('fv_p_inv',5)*1000;
+  const red=document.querySelector('input[name="fv_red"]:checked')?.value||'mono';
+  const L_ac=num('fv_l_ac',15); const eu_ac_max=num('fv_eu_ac',1.5);
+  const inversion=num('fv_inversion',9000); const mantenim=num('fv_mantenim',50);
+  const warns=[];
+  if(PR>0.88) warns.push('PR >0,88 es muy optimista.');
+  if(kWp>15&&red==='mono') warns.push('Instalaciones >15 kWp deberían ser trifásicas.');
+  if(P_inv/1000/kWp<0.75) warns.push('Ratio inv/kWp <0,75: riesgo de clipping.');
+  if(P_inv/1000/kWp>1.1) warns.push('Ratio inv/kWp >1,1: inversor sobredimensionado.');
+  const fac_orient=ACIMUT[acimut]; const fac_incl=factorInclinacion(incl,prov.lat);
+  const HSP_efectiva=HSP*fac_orient*fac_incl;
+  const E_prod=kWp*HSP_efectiva*365*PR;
+  const autoconsumo_potencial=E_prod*pct_auto;
+  const autoconsumo=Math.min(autoconsumo_potencial,consumo);
+  const excedentes=E_prod-autoconsumo;
+  const red_compra=consumo-autoconsumo;
+  const ahorro_compra=autoconsumo*p_compra; const ingreso_excedentes=excedentes*p_venta;
+  const ahorro_bruto=ahorro_compra+ingreso_excedentes; const ahorro_neto=ahorro_bruto-mantenim;
+  const payback=ahorro_neto>0?inversion/ahorro_neto:Infinity;
+  const vida=25; const valor_25=ahorro_neto*vida-inversion;
+  const roi_25=inversion>0?(valor_25/inversion)*100:0;
+  const CO2_evitado=E_prod*0.190;
+  const I_dc_calc=I_dc*1.25;
+  const e_dc_V=V_dc*eu_dc_max/100;
+  const S_dc_calc=(2*L_dc*I_dc_calc)/(SIGMA_90.Cu*e_dc_V);
+  const S_dc=SECCIONES.find(s=>s>=S_dc_calc)||300;
+  const eu_dc_real=(2*L_dc*I_dc_calc)/(SIGMA_90.Cu*S_dc);
+  const eu_dc_pct=(eu_dc_real/V_dc)*100;
+  const cos_phi=1.0;
+  let V_ac,I_ac,S_ac_calc,e_ac_V,S_ac,eu_ac_real,eu_ac_pct,factor_e;
+  if(red==='mono'){V_ac=230; I_ac=P_inv/(V_ac*cos_phi); e_ac_V=V_ac*eu_ac_max/100; S_ac_calc=(2*L_ac*I_ac*cos_phi)/(SIGMA_90.Cu*e_ac_V); factor_e=2;}
+  else{V_ac=400; I_ac=P_inv/(Math.sqrt(3)*V_ac*cos_phi); e_ac_V=V_ac*eu_ac_max/100; S_ac_calc=(Math.sqrt(3)*L_ac*I_ac*cos_phi)/(SIGMA_90.Cu*e_ac_V); factor_e=Math.sqrt(3);}
+  S_ac=SECCIONES.find(s=>s>=S_ac_calc)||300;
+  eu_ac_real=(factor_e*L_ac*I_ac*cos_phi)/(SIGMA_90.Cu*S_ac);
+  eu_ac_pct=(eu_ac_real/V_ac)*100;
+  const S_ac_por_I=SECCIONES.find(s=>IADM_CU_B1_XLPE[s]>=I_ac*1.25)||300;
+  const S_ac_final=Math.max(S_ac,S_ac_por_I);
+  const steps=[
+    {desc:'HSP corregida',formula:`HSP_ef = ${fmt(HSP,2)} × ${fmt(fac_orient,2)} × ${fmt(fac_incl,2)} = ${fmt(HSP_efectiva,2)} h/día`,result:`${fmt(HSP_efectiva,2)} h/día`,ref:`HSP ${prov.nombre} = ${prov.HSP}`},
+    {desc:'Producción anual',formula:`E = kWp × HSP_ef × 365 × PR = ${fmt(kWp,2)} × ${fmt(HSP_efectiva,2)} × 365 × ${fmt(PR,2)} = ${fmt0(E_prod)} kWh/año`,result:`${fmt0(E_prod)} kWh/año`,ref:'EN 61724'},
+    {desc:'Autoconsumo directo',formula:`A = mín(${fmt0(E_prod)} × ${fmt(pct_auto,2)}, ${fmt0(consumo)}) = ${fmt0(autoconsumo)} kWh`,result:`${fmt0(autoconsumo)} kWh/año`},
+    {desc:'Ahorro económico',formula:`Ahorro = ${fmtEUR(ahorro_compra)} + ${fmtEUR(ingreso_excedentes)} − ${fmtEUR(mantenim)} = ${fmtEUR(ahorro_neto)}`,result:fmtEUR(ahorro_neto)},
+    {desc:'Sección cable DC',formula:`S ≥ 2·L·I / (σ·e) = 2×${L_dc}×${fmt(I_dc_calc,1)}/(${SIGMA_90.Cu}×${fmt(e_dc_V,2)}) = ${fmt(S_dc_calc,2)} mm² → ${S_dc} mm²`,result:`${S_dc} mm² Cu`,ref:'IEC 62548 · margen 1,25'},
+    {desc:'Sección cable AC',formula:`I = ${fmt(I_ac,1)} A · S ≥ ${fmt(S_ac_calc,2)} mm² → ${S_ac_final} mm²`,result:`${S_ac_final} mm² Cu`,ref:'ITC-BT-40 al 125%'},
+    inversion>0?{desc:'Payback simple',formula:`T = ${fmtEUR(inversion)} / ${fmtEUR(ahorro_neto)} = ${fmt(payback,1)} años`,result:`${fmt(payback,1)} años`}:null,
+  ].filter(Boolean);
+  const warnsHTML=warns.map(w=>`<div class="alert alert-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div>${w}</div></div>`).join('');
+  $('#fv_results').innerHTML=`${warnsHTML}
+    <div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Producción y balance</h3><div class="result-group-meta">${kWp} kWp · ${prov.nombre} · PR ${fmt(PR,2)}</div></div>
+      <div class="metric-grid">
+        <div class="metric accent"><span class="metric-label">Producción anual</span><span class="metric-value">${fmt0(E_prod)}<span class="unit-suffix">kWh/año</span></span><span class="metric-note">${fmt0(E_prod/kWp)} kWh/kWp</span></div>
+        <div class="metric"><span class="metric-label">Autoconsumo</span><span class="metric-value">${fmt0(autoconsumo)}<span class="unit-suffix">kWh</span></span></div>
+        <div class="metric"><span class="metric-label">Excedentes</span><span class="metric-value">${fmt0(excedentes)}<span class="unit-suffix">kWh</span></span></div>
+        <div class="metric"><span class="metric-label">Red restante</span><span class="metric-value">${fmt0(red_compra)}<span class="unit-suffix">kWh</span></span></div>
+      </div>
+    </div>
+    <div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Dimensionado eléctrico</h3><div class="result-group-meta">${red==='mono'?'Mono 230V':'Tri 400V'} · cos φ = 1,0</div></div>
+      <div class="metric-grid">
+        <div class="metric"><span class="metric-label">Cable DC</span><span class="metric-value">${S_dc}<span class="unit-suffix">mm² Cu</span></span><span class="metric-note">${fmt(I_dc_calc,1)} A · ${fmt(eu_dc_pct,2)}%</span></div>
+        <div class="metric"><span class="metric-label">Cable AC</span><span class="metric-value">${S_ac_final}<span class="unit-suffix">mm² Cu</span></span><span class="metric-note">${fmt(I_ac,1)} A · ${fmt(eu_ac_pct,2)}%</span></div>
+        <div class="metric ${eu_dc_pct>eu_dc_max?'warn':'ok'}"><span class="metric-label">Caída DC</span><span class="metric-value">${fmt(eu_dc_pct,2)}<span class="unit-suffix">%</span></span><span class="metric-note">Lím. ${eu_dc_max}%</span></div>
+        <div class="metric ${eu_ac_pct>eu_ac_max?'warn':'ok'}"><span class="metric-label">Caída AC</span><span class="metric-value">${fmt(eu_ac_pct,2)}<span class="unit-suffix">%</span></span><span class="metric-note">Lím. ${eu_ac_max}%</span></div>
+      </div>
+    </div>
+    ${inversion>0?`<div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Análisis económico</h3><div class="result-group-meta">vida 25 años</div></div>
+      <div class="metric-grid">
+        <div class="metric"><span class="metric-label">Ahorro neto anual</span><span class="metric-value">${fmt(ahorro_neto,2)}<span class="unit-suffix">€/año</span></span></div>
+        <div class="metric highlight"><span class="metric-label">Payback</span><span class="metric-value">${payback===Infinity?'∞':fmt(payback,1)}<span class="unit-suffix">años</span></span></div>
+        <div class="metric ok"><span class="metric-label">Beneficio 25 años</span><span class="metric-value">${fmt(valor_25,2)}<span class="unit-suffix">€</span></span><span class="metric-note">ROI ${fmt(roi_25,0)}%</span></div>
+        <div class="metric"><span class="metric-label">CO₂ evitado</span><span class="metric-value">${fmt1(CO2_evitado/1000)}<span class="unit-suffix">t/año</span></span></div>
+      </div>
+    </div>`:''}
+    ${renderTrace(steps)}
+    <div class="actions-row"><button class="btn btn-secondary" onclick="navigateTo('ayudas')">→ Calcular ayudas</button></div>`;
+  saveState('fotovoltaica',{inputs:{fv_provincia:provId,fv_kwp:kWp,fv_acimut:acimut,fv_incl:incl,fv_pr:PR,fv_consumo:consumo,fv_autocons:pct_auto*100,fv_p_compra:p_compra,fv_p_venta:p_venta,fv_v_string:V_dc,fv_i_string:I_dc,fv_l_dc:L_dc,fv_eu_dc:eu_dc_max,fv_p_inv:P_inv/1000,fv_red:red,fv_l_ac:L_ac,fv_eu_ac:eu_ac_max,fv_inversion:inversion,fv_mantenim:mantenim,fv_hsp_manual:HSP_manual},results:{E_prod,autoconsumo,excedentes,ahorro_neto,payback,S_dc,S_ac:S_ac_final,kWp}});
+  toast('Cálculo completado','ok');
+};
+
+/* MODULO 03 RECARGA VE */
+MODULES_INIT.push(function initEV(){
+  const M=$('#module-ev');
+  const INSTALACION={vivienda_unif:{label:'Vivienda unifamiliar'},spl_comunidad:{label:'SPL · comunidad propietarios'},spl_aparcam:{label:'SPL · aparcamiento público/empresa'},rapida_pub:{label:'Recarga rápida DC pública'}};
+  M.innerHTML=`
+    <div class="module-head"><div class="module-tag">Módulo 03 · Electromovilidad</div><h2 class="module-title">Recarga VE · ITC-BT-52</h2><p class="module-sub">Dimensionado del SPL con simultaneidad, sección de cable y protecciones. Admite múltiples tipos de cargadores.</p></div>
+    <div class="module-body">
+      <div class="panel-inputs">
+        <div class="section"><h4 class="section-title" data-idx="A">Instalación</h4>
+          ${selectField('ev_inst','Tipo de instalación',Object.entries(INSTALACION).map(([k,v])=>({value:k,label:v.label})),'spl_comunidad')}
+          ${field('ev_fs_manual','Factor simultaneidad (0=auto)',{unit:'—',value:0,min:0,max:1,step:0.05,help:'Dejar 0 para tabla ITC-BT-52'})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="B">Cargadores</h4>
+          <div id="ev_lineas_cargadores"></div>
+          <button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="evAddLinea()" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Añadir tipo de cargador</button>
+          <div id="ev_resumen_cargadores" class="alert alert-info" style="margin-top:var(--s-3);display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div id="ev_resumen_texto"></div></div>
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="C">Cable alimentación general</h4>
+          ${field('ev_l','Longitud',{unit:'m',value:35,min:1,max:500})}
+          ${field('ev_eu','Caída tensión máx',{unit:'%',value:5,min:1,max:6.5,step:0.1})}
+          ${field('ev_cos','cos φ',{unit:'—',value:0.95,min:0.8,max:1,step:0.01})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="D">Opciones</h4>
+          <div class="field"><label>Material</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ev_mat" value="Cu" checked><span>Cobre</span></label><label><input type="radio" name="ev_mat" value="Al"><span>Aluminio</span></label></div></div></div>
+          <div class="field"><label>Aislamiento</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ev_ais" value="XLPE" checked><span>XLPE/EPR</span></label><label><input type="radio" name="ev_ais" value="PVC"><span>PVC</span></label></div></div></div>
+        </div>
+        <button class="btn btn-primary" onclick="calcEV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Calcular</button>
+      </div>
+      <div class="panel-results" id="ev_results">${emptyState('Añade los tipos de cargador. La ITC-BT-52 aplica simultaneidad sobre el total de puntos.')}</div>
+    </div>`;
+  const estiloEV=document.createElement('style');
+  estiloEV.textContent=`.ev-linea{display:grid;grid-template-columns:70px minmax(0,1fr) 32px;gap:8px;align-items:center;margin-bottom:8px;padding:8px;background:var(--paper-soft);border:1px solid var(--rule);border-radius:3px}.ev-linea .input{padding:6px 8px;font-size:var(--fs-sm)}.ev-linea .select{padding:6px 22px 6px 8px;font-size:var(--fs-sm)}.ev-linea-num{text-align:right}.ev-linea-del{width:28px;height:28px;border-radius:50%;background:transparent;color:var(--ink-muted);display:grid;place-items:center;cursor:pointer;transition:all .12s;border:1px solid transparent}.ev-linea-del:hover{background:var(--rust-soft);color:var(--rust);border-color:var(--rust)}.ev-linea-del svg{width:14px;height:14px}.ev-linea-head{display:grid;grid-template-columns:70px 1fr 32px;gap:8px;padding:0 8px 4px;font-size:10px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:500}`;
+  document.head.appendChild(estiloEV);
+  const saved=loadState('ev');
+  if(saved&&saved.inputs){
+    ['ev_mat','ev_ais'].forEach(name=>{const v=saved.inputs[name]; if(v){const r=document.querySelector(`input[name="${name}"][value="${v}"]`); if(r) r.checked=true;}});
+    ['ev_inst','ev_fs_manual','ev_l','ev_eu','ev_cos'].forEach(id=>{if(saved.inputs[id]!==undefined){const el=document.getElementById(id); if(el) el.value=saved.inputs[id];}});
+    if(saved.inputs.ev_lineas&&saved.inputs.ev_lineas.length>0){ saved.inputs.ev_lineas.forEach(l=>evAddLinea(l.n,l.p)); }
+    else evAddLinea(10,'11');
+  } else evAddLinea(10,'11');
+  evActualizarResumen();
+});
+
+window.evAddLinea=function(cantidad=1,tipoDefault='11'){
+  const LBL={'3.7':'3,7 kW mono 16A','7.4':'7,4 kW mono 32A','11':'11 kW tri 16A','22':'22 kW tri 32A','50':'50 kW DC modo 4'};
+  const cont=document.getElementById('ev_lineas_cargadores'); if(!cont) return;
+  if(cont.children.length===0){const head=document.createElement('div'); head.className='ev-linea-head'; head.innerHTML='<div>Cantidad</div><div>Tipo de cargador</div><div></div>'; cont.appendChild(head);}
+  const linea=document.createElement('div'); linea.className='ev-linea';
+  const opts=Object.entries(LBL).map(([k,v])=>`<option value="${k}"${k===tipoDefault?' selected':''}>${v}</option>`).join('');
+  linea.innerHTML=`<input type="number" class="input ev-linea-num" min="1" max="500" step="1" value="${cantidad}"><select class="select">${opts}</select><button type="button" class="ev-linea-del" onclick="evRemoveLinea(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+  cont.appendChild(linea);
+  linea.querySelector('input').addEventListener('input',evActualizarResumen);
+  linea.querySelector('select').addEventListener('change',evActualizarResumen);
+  evActualizarResumen();
+};
+window.evRemoveLinea=function(btn){const linea=btn.closest('.ev-linea'); if(!linea) return; const cont=linea.parentElement; linea.remove(); if(cont.children.length===1&&cont.children[0].classList.contains('ev-linea-head')) cont.children[0].remove(); evActualizarResumen();};
+window.evActualizarResumen=function(){
+  const P={'3.7':{P:3700,tri:false,modo:2,lbl:'3,7 kW mono'},'7.4':{P:7400,tri:false,modo:3,lbl:'7,4 kW mono'},'11':{P:11000,tri:true,modo:3,lbl:'11 kW tri'},'22':{P:22000,tri:true,modo:3,lbl:'22 kW tri'},'50':{P:50000,tri:true,modo:4,lbl:'50 kW DC'}};
+  const cont=document.getElementById('ev_lineas_cargadores');
+  const lineas=cont?Array.from(cont.querySelectorAll('.ev-linea')):[];
+  let tot=0,pot=0,algoTri=false,modoMax=2; const tipos={};
+  lineas.forEach(l=>{const n=parseInt(l.querySelector('input').value)||0; const t=l.querySelector('select').value; const p=P[t]; if(!p||n<=0) return; tot+=n; pot+=n*p.P; if(p.tri) algoTri=true; if(p.modo>modoMax) modoMax=p.modo; tipos[t]=(tipos[t]||0)+n;});
+  const res=document.getElementById('ev_resumen_cargadores'); const txt=document.getElementById('ev_resumen_texto');
+  if(!res||!txt) return;
+  if(tot===0){res.style.display='none'; return;}
+  const desg=Object.entries(tipos).map(([t,n])=>`${n}× ${P[t].lbl}`).join(' · ');
+  txt.innerHTML=`<strong>${tot} puntos</strong> · ${fmt1(pot/1000)} kW sin simult. · Línea general <strong>${algoTri?'trifásica':'monofásica'}</strong> · Modo máx: ${modoMax}${modoMax===4?' (dif B obligatorio)':''}<br><span class="text-muted text-xs">${desg}</span>`;
+  res.style.display='';
+};
+
+window.calcEV=function(){
+  const P_PUNTO={'3.7':{P:3700,V:230,tri:false,modo:2,label:'3,7 kW mono 16A'},'7.4':{P:7400,V:230,tri:false,modo:3,label:'7,4 kW mono 32A'},'11':{P:11000,V:400,tri:true,modo:3,label:'11 kW tri 16A'},'22':{P:22000,V:400,tri:true,modo:3,label:'22 kW tri 32A'},'50':{P:50000,V:400,tri:true,modo:4,label:'50 kW DC modo 4'}};
+  function factorSimultaneidad(n){if(n<=4) return 1.0; if(n<=10) return 0.8; if(n<=25) return 0.7; if(n<=100) return 0.5; return 0.4;}
+  const instId=val('ev_inst','spl_comunidad');
+  const fs_manual=num('ev_fs_manual',0);
+  const L=num('ev_l',35); const eu_max=num('ev_eu',5); const cos_phi=num('ev_cos',0.95);
+  const mat=document.querySelector('input[name="ev_mat"]:checked')?.value||'Cu';
+  const ais=document.querySelector('input[name="ev_ais"]:checked')?.value||'XLPE';
+  const cont=document.getElementById('ev_lineas_cargadores');
+  const lineasDOM=cont?Array.from(cont.querySelectorAll('.ev-linea')):[];
+  const lineas=[]; let totalPuntos=0,P_total_no_fs=0,algoTri=false,modoMax=2;
+  lineasDOM.forEach(l=>{const n=parseInt(l.querySelector('input').value)||0; const t=l.querySelector('select').value; const p=P_PUNTO[t]; if(!p||n<=0) return; lineas.push({n,tipo:t,punto:p}); totalPuntos+=n; P_total_no_fs+=n*p.P; if(p.tri) algoTri=true; if(p.modo>modoMax) modoMax=p.modo;});
+  if(totalPuntos===0){toast('Añade al menos un tipo de cargador','err'); return;}
+  const fs=fs_manual>0?fs_manual:factorSimultaneidad(totalPuntos);
+  const P_calculo=P_total_no_fs*fs;
+  const V=algoTri?400:230; const factor_e=algoTri?Math.sqrt(3):2;
+  const I=algoTri?P_calculo/(Math.sqrt(3)*V*cos_phi):P_calculo/(V*cos_phi);
+  const sigma=mat==='Cu'?(ais==='XLPE'?44:48):(ais==='XLPE'?28:30);
+  const e_V=V*eu_max/100;
+  const S_por_e=(factor_e*L*I*cos_phi)/(sigma*e_V);
+  const S_norm_e=SECCIONES.find(s=>s>=S_por_e)||300;
+  const I_diseno=I*1.25;
+  const tabla_I=(mat==='Cu')?(ais==='XLPE'?IADM_CU_B1_XLPE:IADM_CU_B1_PVC):null;
+  let S_por_I=null; const warns=[];
+  if(tabla_I) S_por_I=SECCIONES.find(s=>(tabla_I[s]||0)>=I_diseno)||300;
+  else{const s_cu=SECCIONES.find(s=>(IADM_CU_B1_XLPE[s]||0)>=I_diseno)||300; S_por_I=SECCIONES.find(s=>s>=s_cu*1.6)||300; warns.push('Cálculo Al simplificado.');}
+  const S_final=Math.max(S_norm_e,S_por_I);
+  const e_real_V=(factor_e*L*I*cos_phi)/(sigma*S_final); const e_real_pct=(e_real_V/V)*100;
+  const I_adm_final=tabla_I?(tabla_I[S_final]||'—'):'—';
+  const MAGNETO=[10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250];
+  const I_magneto=MAGNETO.find(a=>a>=I_diseno)||1250;
+  const dif_tipo=modoMax===4?'B':(instId==='vivienda_unif'?'A':'A-EV');
+  const dif_sens=instId==='vivienda_unif'?'30 mA':'30 mA por punto + general selectivo';
+  if(modoMax===4&&dif_tipo!=='B') warns.push('Modo 4 (DC) exige diferencial tipo B.');
+  if(totalPuntos>25&&cos_phi<0.9) warns.push('>25 puntos con cos φ <0,9 requiere compensación capacitiva.');
+  if(e_real_pct>eu_max) warns.push(`Caída real ${fmt(e_real_pct,2)}% supera ${eu_max}% máx.`);
+  if(totalPuntos>=5&&!algoTri) warns.push('≥5 puntos monofásica: revisar equilibrado de fases.');
+  if(lineas.some(l=>!l.punto.tri)&&algoTri) warns.push('Mezcla mono+tri: línea general tri, mono se alimentan de una fase.');
+  const desgloseLineas=lineas.map(l=>`${l.n} × ${l.punto.label} (${fmt1(l.punto.P/1000)} kW) = ${fmt1(l.n*l.punto.P/1000)} kW`).join('\n');
+  const steps=[
+    {desc:`Desglose cargadores (${totalPuntos} puntos)`,formula:desgloseLineas+`\nTotal sin fs = ${fmt1(P_total_no_fs/1000)} kW`,result:`${totalPuntos} ptos · ${fmt1(P_total_no_fs/1000)} kW`},
+    {desc:`Factor simultaneidad (${fs_manual>0?'manual':'tabla ITC-BT-52'})`,formula:fs_manual>0?`fs = ${fmt(fs,2)} (manual)`:`n_total = ${totalPuntos} → fs = ${fmt(fs,2)}`,result:`fs = ${fmt(fs,2)}`,ref:'ITC-BT-52 apdo 3.2'},
+    {desc:'Potencia de cálculo',formula:`P_c = ${fmt1(P_total_no_fs/1000)} × ${fmt(fs,2)} = ${fmt1(P_calculo/1000)} kW`,result:`${fmt1(P_calculo/1000)} kW`},
+    {desc:'Intensidad línea general',formula:algoTri?`I = P/(√3·V·cosφ) = ${fmt0(P_calculo)}/(1,732×${V}×${cos_phi}) = ${fmt(I,1)} A`:`I = P/(V·cosφ) = ${fmt(I,1)} A`,result:`${fmt(I,1)} A`},
+    {desc:'Sección por caída tensión',formula:`S ≥ ${fmt(S_por_e,2)} mm² → ${S_norm_e} mm²`,result:`${S_norm_e} mm²`},
+    {desc:'Sección por intensidad admisible',formula:`I_diseño × 1,25 = ${fmt(I_diseno,1)} A → ${S_por_I} mm²`,result:`${S_por_I} mm²`,ref:'ITC-BT-52 apdo 2.3.1'},
+    {desc:'Sección final',formula:`S = máx(${S_norm_e}; ${S_por_I}) = ${S_final} mm²`,result:`${S_final} mm² ${mat}`,note:`Caída real ${fmt(e_real_pct,2)}% · I_adm ${I_adm_final} A`},
+    {desc:'Magnetotérmico general',formula:`I_n ≥ ${fmt(I_diseno,1)} A → ${I_magneto} A curva C`,result:`${I_magneto} A curva C`,ref:'UNE-EN 60898'},
+    {desc:'Diferencial general',formula:`Tipo ${dif_tipo}, ${dif_sens}`,result:`Tipo ${dif_tipo}`,ref:'ITC-BT-52 apdo 4.2.1'},
+  ];
+  const warnsHTML=warns.map(w=>`<div class="alert alert-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div>${w}</div></div>`).join('');
+  const metaCargadores=lineas.map(l=>`${l.n}× ${l.punto.label}`).join(' · ');
+  $('#ev_results').innerHTML=`${warnsHTML}
+    <div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Resumen SPL</h3><div class="result-group-meta">${totalPuntos} puntos · ${metaCargadores}</div></div>
+      <div class="metric-grid">
+        <div class="metric accent"><span class="metric-label">Potencia cálculo</span><span class="metric-value">${fmt1(P_calculo/1000)}<span class="unit-suffix">kW</span></span><span class="metric-note">fs ${fmt(fs,2)} · Σ ${fmt1(P_total_no_fs/1000)} kW</span></div>
+        <div class="metric"><span class="metric-label">Intensidad general</span><span class="metric-value">${fmt(I,1)}<span class="unit-suffix">A</span></span><span class="metric-note">${algoTri?'Tri':'Mono'} ${V}V</span></div>
+        <div class="metric"><span class="metric-label">Sección cable</span><span class="metric-value">${S_final}<span class="unit-suffix">mm² ${mat}</span></span><span class="metric-note">${ais} · L=${L}m</span></div>
+        <div class="metric ${e_real_pct>eu_max?'warn':'ok'}"><span class="metric-label">Caída real</span><span class="metric-value">${fmt(e_real_pct,2)}<span class="unit-suffix">%</span></span><span class="metric-note">Lím ${eu_max}%</span></div>
+      </div>
+    </div>
+    <div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Protecciones</h3><div class="result-group-meta">modo máx: ${modoMax}</div></div>
+      <div class="metric-grid">
+        <div class="metric"><span class="metric-label">Magnetotérmico</span><span class="metric-value">${I_magneto}<span class="unit-suffix">A</span></span><span class="metric-note">Curva C</span></div>
+        <div class="metric ${dif_tipo==='B'?'accent':''}"><span class="metric-label">Diferencial</span><span class="metric-value" style="font-size:var(--fs-lg)">Tipo ${dif_tipo}</span><span class="metric-note">${dif_sens}</span></div>
+        <div class="metric"><span class="metric-label">Modo recarga</span><span class="metric-value" style="font-size:var(--fs-lg)">Modo ${modoMax}</span><span class="metric-note">IEC 61851-1</span></div>
+        <div class="metric"><span class="metric-label">Régimen neutro</span><span class="metric-value" style="font-size:var(--fs-lg)">${instId==='vivienda_unif'?'TT':'TT / TN-S'}</span></div>
+      </div>
+    </div>
+    ${renderTrace(steps)}`;
+  saveState('ev',{inputs:{ev_inst:instId,ev_fs_manual:fs_manual,ev_l:L,ev_eu:eu_max,ev_cos:cos_phi,ev_mat:mat,ev_ais:ais,ev_lineas:lineas.map(l=>({n:l.n,p:l.tipo}))},results:{P_calculo,I,S_final,I_magneto,dif_tipo,fs,totalPuntos,algoTri,modoMax}});
+  toast('Cálculo completado','ok');
+};
+
+/* MODULO 04 CALDERA */
+MODULES_INIT.push(function initCaldera(){
+  const M=$('#module-caldera');
+  M.innerHTML=`
+    <div class="module-head"><div class="module-tag">Módulo 04 · Generación térmica</div><h2 class="module-title">Caldera · Condensación / Biomasa</h2><p class="module-sub">Consumo físico de combustible, coste anual, emisiones CO₂ y volumen de almacenaje para biomasa. Comparativa entre combustibles.</p></div>
+    <div class="module-body">
+      <div class="panel-inputs">
+        <div class="section"><h4 class="section-title" data-idx="A">Demanda térmica</h4>
+          ${field('c_q','Demanda térmica anual',{unit:'kWh/año',value:15000,min:500,step:100})}
+          <button class="btn btn-secondary" style="width:100%;margin-top:6px" onclick="importFromAero()">Importar de Aerotermia</button>
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="B">Caldera</h4>
+          ${selectField('c_comb','Combustible',Object.entries(COMBUSTIBLES).map(([k,v])=>({value:k,label:v.nombre})),'gas_natural')}
+          ${field('c_rend','Rendimiento η',{unit:'—',value:0.95,min:0.5,max:1.05,step:0.01})}
+          ${field('c_precio','Precio combustible',{unit:'€/kWh',value:0.085,min:0,max:0.50,step:0.001})}
+          ${field('c_p_caldera','Potencia nominal',{unit:'kW',value:24,min:5,max:500,step:1})}
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="C">Almacenaje (biomasa)</h4>
+          ${field('c_dias_aut','Autonomía deseada',{unit:'días',value:15,min:1,max:365,step:1})}
+          ${field('c_densidad','Densidad granel',{unit:'kg/m³',value:650,min:150,max:800,step:10})}
+        </div>
+        <button class="btn btn-primary" onclick="calcCaldera()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Calcular</button>
+      </div>
+      <div class="panel-results" id="c_results">${emptyState('Introduce la demanda y selecciona combustible. Comparativa automática entre todos los combustibles.')}</div>
+    </div>`;
+  M.querySelector('#c_comb').addEventListener('change',e=>{const c=COMBUSTIBLES[e.target.value]; if(c){$('#c_precio').value=c.precio; $('#c_rend').value=c.rend_caldera;}});
+  const saved=loadState('caldera');
+  if(saved&&saved.inputs) Object.entries(saved.inputs).forEach(([k,v])=>{const el=document.getElementById(k); if(el) el.value=v;});
+});
+
+window.importFromAero=function(){
+  const aero=loadState('aerotermia');
+  if(!aero||!aero.results){toast('Ejecuta primero Aerotermia','err'); return;}
+  const Q=(aero.results.Q_cal_anual||0)+(aero.results.Q_ACS_anual||0);
+  $('#c_q').value=Math.round(Q);
+  toast('Demanda importada: '+fmt0(Q)+' kWh/año','ok');
+};
+
+window.calcCaldera=function(){
+  const Q=num('c_q',15000); const combId=val('c_comb','gas_natural'); const comb=COMBUSTIBLES[combId];
+  const eta=num('c_rend',0.95); const precio=num('c_precio',comb.precio);
+  const P_caldera=num('c_p_caldera',24); const dias=num('c_dias_aut',15); const densidad=num('c_densidad',650);
+  const warns=[];
+  if(eta>1.0&&combId!=='electricidad') warns.push('Rendimiento >1,00 solo en calderas condensación sobre PCI.');
+  if(eta<0.75&&combId!=='electricidad') warns.push('Rendimiento <75% indica caldera antigua.');
+  if(combId==='electricidad') warns.push('Electricidad directa: considera aerotermia (COP 3-5).');
+  const E_final=Q/eta;
+  const cantidad=E_final/comb.PCI;
+  const coste_anual=E_final*precio;
+  const CO2_anual=E_final*comb.co2;
+  const E_punta_dia=P_caldera*24; const cant_dia=E_punta_dia/comb.PCI;
+  const cant_total_aut=cant_dia*dias;
+  const volumen_almacen=(combId==='pellet'||combId==='astilla')?cant_total_aut/densidad:null;
+  const comparativa=Object.entries(COMBUSTIBLES).map(([k,c])=>{
+    const eta_c=k===combId?eta:c.rend_caldera; const E_f=Q/eta_c;
+    return {id:k,nombre:c.nombre,unidad:c.unidad.replace('kWh/',''),eta:eta_c,cantidad:E_f/c.PCI,coste:E_f*c.precio,CO2:E_f*c.co2,actual:k===combId};
+  }).sort((a,b)=>a.coste-b.coste);
+  const steps=[
+    {desc:'Energía final requerida',formula:`E_final = Q / η = ${fmt0(Q)} / ${fmt(eta,2)} = ${fmt0(E_final)} kWh/año`,result:`${fmt0(E_final)} kWh/año`,ref:'RITE IT 1.3.4'},
+    {desc:`Consumo físico ${comb.nombre}`,formula:`C = E_final / PCI = ${fmt0(E_final)} / ${fmt(comb.PCI,2)} = ${fmt0(cantidad)} ${comb.unidad.replace('kWh/','')}/año`,result:`${fmt0(cantidad)} ${comb.unidad.replace('kWh/','')}`,ref:`PCI ${comb.PCI} ${comb.unidad}`},
+    {desc:'Coste anual',formula:`C€ = ${fmt0(E_final)} × ${fmt(precio,3)} = ${fmtEUR(coste_anual)}`,result:fmtEUR(coste_anual)},
+    {desc:'Emisiones CO₂',formula:`CO₂ = ${fmt0(E_final)} × ${fmt(comb.co2,3)} = ${fmt0(CO2_anual)} kg/año`,result:`${fmt0(CO2_anual)} kg/año`,ref:'MITECO 2024'},
+    volumen_almacen?{desc:`Almacenaje ${dias} días`,formula:`V_silo = ${fmt0(cant_total_aut)} / ${densidad} = ${fmt(volumen_almacen,2)} m³`,result:`${fmt(volumen_almacen,2)} m³`,ref:'UNE-EN 303-5'}:null,
+  ].filter(Boolean);
+  const warnsHTML=warns.map(w=>`<div class="alert alert-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div>${w}</div></div>`).join('');
+  const compTabla=`<table class="tech-table"><thead><tr><th>Combustible</th><th>η</th><th>Consumo</th><th class="num">Coste/año</th><th class="num">CO₂/año</th></tr></thead><tbody>${comparativa.map(c=>`<tr style="${c.actual?'background:var(--paper-soft);font-weight:500':''}"><td>${c.nombre}${c.actual?' ★':''}</td><td>${fmt(c.eta,2)}</td><td>${fmt0(c.cantidad)} ${c.unidad}</td><td class="num">${fmtEUR(c.coste)}</td><td class="num">${fmt0(c.CO2)} kg</td></tr>`).join('')}</tbody></table>`;
+  $('#c_results').innerHTML=`${warnsHTML}
+    <div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Consumo y coste — ${comb.nombre}</h3><div class="result-group-meta">${fmt0(Q)} kWh/año · η ${fmt(eta,2)}</div></div>
+      <div class="metric-grid">
+        <div class="metric accent"><span class="metric-label">Consumo anual</span><span class="metric-value">${fmt0(cantidad)}<span class="unit-suffix">${comb.unidad.replace('kWh/','')}</span></span><span class="metric-note">${fmt0(E_final)} kWh finales</span></div>
+        <div class="metric highlight"><span class="metric-label">Coste anual</span><span class="metric-value">${fmt(coste_anual,2)}<span class="unit-suffix">€/año</span></span></div>
+        <div class="metric ${CO2_anual>2000?'warn':'ok'}"><span class="metric-label">Emisiones</span><span class="metric-value">${fmt1(CO2_anual/1000)}<span class="unit-suffix">t/año</span></span></div>
+        ${volumen_almacen?`<div class="metric"><span class="metric-label">Silo</span><span class="metric-value">${fmt(volumen_almacen,2)}<span class="unit-suffix">m³</span></span></div>`:''}
+      </div>
+    </div>
+    <div class="result-group">
+      <div class="result-group-head"><h3 class="result-group-title">Comparativa combustibles</h3></div>
+      ${compTabla}
+    </div>
+    ${renderTrace(steps)}`;
+  saveState('caldera',{inputs:{c_q:Q,c_comb:combId,c_rend:eta,c_precio:precio,c_p_caldera:P_caldera,c_dias_aut:dias,c_densidad:densidad},results:{E_final,cantidad,coste_anual,CO2_anual,volumen_almacen}});
+  toast('Cálculo completado','ok');
+};
+
+/* MODULO 05 AYUDAS EVE + CAE */
+MODULES_INIT.push(function initAyudas(){
+  const M=$('#module-ayudas');
+  M.innerHTML=`
+    <div class="module-head"><div class="module-tag">Módulo 05 · Subvenciones</div><h2 class="module-title">Ayudas EVE + CAE</h2><p class="module-sub">Resolución 11 abril 2025 (BOPV 85/2025) + modificación 28 nov 2025 (BOPV 240/2025). Convocatoria abierta hasta 30/09/2026.</p></div>
+    <div class="module-body">
+      <div class="panel-inputs">
+        <div class="section"><h4 class="section-title" data-idx="A">Línea de ayuda</h4>
+          <div class="field"><label>Tipo de actuación</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ay_linea" value="fv" checked><span>Generación eléctrica</span></label><label><input type="radio" name="ay_linea" value="term"><span>Térmica renovable</span></label></div></div></div>
+          <div class="field"><label>Beneficiario</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ay_benef" value="noempresa" checked><span>Persona física / comunidad</span></label><label><input type="radio" name="ay_benef" value="empresa"><span>Empresa</span></label><label><input type="radio" name="ay_benef" value="publico"><span>Sector público</span></label></div></div></div>
+          <div id="ay_tamano_empresa" class="field hidden"><label>Tamaño empresa</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ay_emp_tam" value="peq" checked><span>Pequeña</span></label><label><input type="radio" name="ay_emp_tam" value="med"><span>Mediana</span></label><label><input type="radio" name="ay_emp_tam" value="gran"><span>Grande</span></label></div></div></div>
+        </div>
+        <div id="ay_seccion_fv" class="section"><h4 class="section-title" data-idx="B">Generación</h4>
+          <div class="field"><label>Tecnología</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ay_tec" value="fv" checked><span>Fotovoltaica</span></label><label><input type="radio" name="ay_tec" value="eol"><span>Eólica</span></label></div></div></div>
+          <div class="field"><label>Modalidad</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ay_modal" value="ind" checked><span>Individual</span></label><label><input type="radio" name="ay_modal" value="col"><span>Colectivo</span></label></div></div></div>
+          ${field('ay_p_gen','Potencia nominal',{unit:'kWp',value:5,min:0.1,step:0.1})}
+          ${field('ay_presup_total','Presupuesto total (sin IVA)',{unit:'€',value:9000,min:0,step:0.01})}
+          ${field('ay_coste_gen','Coste elegible generación',{unit:'€',value:9000,min:0,step:0.01})}
+          <div class="field"><label>Amianto en cubierta</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ay_amianto" value="no" checked><span>No</span></label><label><input type="radio" name="ay_amianto" value="si"><span>Sí</span></label></div></div></div>
+          <div class="field"><label>Marquesinas FV</label><div class="field-control"><div class="radio-group"><label><input type="radio" name="ay_marq" value="no" checked><span>No</span></label><label><input type="radio" name="ay_marq" value="si"><span>Sí</span></label></div></div></div>
+          ${field('ay_cap_alm','Capacidad batería',{unit:'kWh',value:0,min:0,step:0.1,help:'Ratio máx 5 kWh/kW'})}
+          ${field('ay_coste_alm','Coste almacenamiento',{unit:'€',value:0,min:0,step:0.01})}
+        </div>
+        <div id="ay_seccion_term" class="section hidden"><h4 class="section-title" data-idx="B">Térmica</h4>
+          ${selectField('ay_tec_term','Tecnología',[{value:'aerotermia',label:'Aerotermia'},{value:'geotermia_cerrada',label:'Geotermia vertical cerrada'},{value:'geotermia_abierta',label:'Geotermia abierta / hidrotermia'}],'aerotermia')}
+          ${field('ay_p_term','Potencia térmica',{unit:'kW',value:12,min:0.5,step:0.1})}
+          ${field('ay_coste_term','Coste elegible',{unit:'€',value:15000,min:0})}
+          <div id="ay_viviendas_container" class="field"><label>Nº viviendas</label><div class="field-control"><input class="input" type="number" id="ay_viviendas" min="1" step="1" value="1"><span class="unit">uds</span></div></div>
+        </div>
+        <div class="section"><h4 class="section-title" data-idx="C">CAE</h4>
+          ${field('ay_kwh_cae','Ahorro energía anual',{unit:'kWh/año',value:0,min:0,step:100})}
+          ${field('ay_vida_cae','Vida útil',{unit:'años',value:15,min:1,max:30,step:1})}
+          ${field('ay_precio_cae','Precio mercado CAE',{unit:'€/kWh',value:0.02,min:0,max:0.1,step:0.001})}
+        </div>
+        <button class="btn btn-primary" onclick="calcAyudasEVE()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Calcular</button>
+      </div>
+      <div class="panel-results" id="ay_results">${emptyState('Selecciona línea, beneficiario y tecnología.')}</div>
+    </div>`;
+  function updateVisibility(){
+    const linea=document.querySelector('input[name="ay_linea"]:checked').value;
+    const benef=document.querySelector('input[name="ay_benef"]:checked').value;
+    $('#ay_seccion_fv').classList.toggle('hidden',linea!=='fv');
+    $('#ay_seccion_term').classList.toggle('hidden',linea!=='term');
+    $('#ay_tamano_empresa').classList.toggle('hidden',benef!=='empresa');
+    $('#ay_viviendas_container').classList.toggle('hidden',!(linea==='term'&&benef==='noempresa'));
+  }
+  let _userEdited=false;
+  function recalcCosteGen(){if(_userEdited) return; const p=parseFloat($('#ay_presup_total')?.value||'0')||0; const a=parseFloat($('#ay_coste_alm')?.value||'0')||0; const c=$('#ay_coste_gen'); if(c) c.value=Math.max(0,p-a).toFixed(2);}
+  $('#ay_coste_gen')?.addEventListener('input',()=>{_userEdited=true;});
+  $('#ay_presup_total')?.addEventListener('input',()=>{_userEdited=false; recalcCosteGen();});
+  $('#ay_coste_alm')?.addEventListener('input',()=>{_userEdited=false; recalcCosteGen();});
+  M.querySelectorAll('input[name="ay_linea"], input[name="ay_benef"]').forEach(r=>r.addEventListener('change',updateVisibility));
+  updateVisibility(); recalcCosteGen();
+  const saved=loadState('ayudas');
+  if(saved&&saved.inputs){
+    Object.entries(saved.inputs).forEach(([k,v])=>{const el=document.getElementById(k); if(el) el.value=v; const r=document.querySelector(`input[name="${k}"][value="${v}"]`); if(r) r.checked=true;});
+    updateVisibility();
+    if(saved.inputs.ay_coste_gen!==undefined) _userEdited=true;
+  }
+});
+
+window.calcAyudasEVE=function(){
+  const FV_NOEMPRESA={fv:[{max:10,ind:600,col:710},{max:100,ind:450,col:535},{max:1000,ind:350,col:420},{max:1e9,ind:300,col:355}],eol:[{max:20,ind:2900,col:3350},{max:500,ind:1950,col:2250},{max:1e9,ind:650,col:775}]};
+  const FV_EMPRESA={fv:[{max:10,csm:1188,pct_gran:25,pct_med:30,pct_peq:45},{max:100,csm:910,pct_gran:25,pct_med:30,pct_peq:45},{max:1000,csm:749,pct_gran:25,pct_med:30,pct_peq:35},{max:1e9,csm:460,pct_gran:25,pct_med:30,pct_peq:35}],eol:[{max:20,csm:4723,pct_gran:30,pct_med:40,pct_peq:50},{max:500,csm:3072,pct_gran:30,pct_med:40,pct_peq:50},{max:1e9,csm:1070,pct_gran:30,pct_med:40,pct_peq:50}]};
+  const FV_PUBLICO={fv:[{max:10,ind:1000,col:1110},{max:100,ind:750,col:835},{max:1000,ind:650,col:720},{max:1e9,ind:500,col:555}],eol:[{max:20,ind:4100,col:4550},{max:500,ind:2700,col:3000},{max:1e9,ind:1150,col:1275}]};
+  const FV_AMIANTO=[{max:10,noempresa:200,empresa_csm:700,publico:200},{max:100,noempresa:160,empresa_csm:660,publico:160},{max:1000,noempresa:110,empresa_csm:450,publico:110},{max:1e9,noempresa:100,empresa_csm:400,publico:100}];
+  const FV_MARQUESINAS=[{max:10,noempresa:400,empresa_csm:500,publico:400},{max:100,noempresa:350,empresa_csm:400,publico:350},{max:1000,noempresa:300,empresa_csm:300,publico:300},{max:1e9,noempresa:250,empresa_csm:250,publico:250}];
+  const ALMAC_NOEMP_PUB=[{max:10,mod:490},{max:100,mod:350},{max:5000,mod:245},{max:1e9,mod:140}];
+  const ALMAC_EMP=[{max:10,csm:700,pct_gran:45,pct_med:55,pct_peq:65},{max:100,csm:500,pct_gran:45,pct_med:55,pct_peq:65},{max:5000,csm:350,pct_gran:45,pct_med:55,pct_peq:65},{max:1e9,csm:200,pct_gran:45,pct_med:55,pct_peq:65}];
+  const TERM_NOEMP={aerotermia:{mod:500,tope_vivienda:3000,label:'Aerotermia'},geotermia_cerrada:{mod:2250,tope_vivienda:13500,label:'Geotermia vertical cerrada'},geotermia_abierta:{mod:1600,tope_vivienda:9000,label:'Geotermia abierta/hidrotermia'}};
+  const TERM_EMP={aerotermia:{csum:1000,pct_gran:35,pct_med:40,pct_peq:45,label:'Aerotermia'},geotermia_cerrada:{csum:2000,pct_gran:35,pct_med:40,pct_peq:45,label:'Geotermia cerrada'},geotermia_abierta:{csum:2000,pct_gran:35,pct_med:40,pct_peq:45,label:'Geotermia abierta'}};
+  const TERM_PUB={aerotermia:{csum:1130,pct:50,label:'Aerotermia'},geotermia_cerrada:{csum:2130,pct:50,label:'Geotermia cerrada'},geotermia_abierta:{csum:2130,pct:50,label:'Geotermia abierta'}};
+  function findTramo(t,v){return t.find(x=>v<=x.max)||t[t.length-1];}
+  const linea=document.querySelector('input[name="ay_linea"]:checked').value;
+  const benef=document.querySelector('input[name="ay_benef"]:checked').value;
+  const BENEF_LABEL={noempresa:'Persona física / comunidad',empresa:'Empresa',publico:'Sector público'}[benef];
+  let tamEmp=null,pct_key=null;
+  if(benef==='empresa'){tamEmp=document.querySelector('input[name="ay_emp_tam"]:checked').value; pct_key={peq:'pct_peq',med:'pct_med',gran:'pct_gran'}[tamEmp];}
+  const kwh_cae=num('ay_kwh_cae',0); const vida=num('ay_vida_cae',15); const precio_cae=num('ay_precio_cae',0.02);
+  const warns=[]; const steps=[]; let ayuda_total=0,coste_total=0,resultados={};
+  if(linea==='fv'){
+    const tec=document.querySelector('input[name="ay_tec"]:checked').value;
+    const modal=document.querySelector('input[name="ay_modal"]:checked').value;
+    const P=num('ay_p_gen',5); const coste_gen=num('ay_coste_gen',9000);
+    const amianto=document.querySelector('input[name="ay_amianto"]:checked').value==='si';
+    const marq=document.querySelector('input[name="ay_marq"]:checked').value==='si';
+    const cap=num('ay_cap_alm',0); const coste_alm=num('ay_coste_alm',0);
+    const tecLabel=tec==='fv'?'Fotovoltaica':'Eólica'; const modalLabel=modal==='ind'?'Individual':'Colectivo';
+    let ayuda_gen=0,ayuda_gen_base=0,ayuda_amianto=0,ayuda_marq=0;
+    if(benef==='noempresa'){
+      const tramo=findTramo(FV_NOEMPRESA[tec],P); const mod=modal==='ind'?tramo.ind:tramo.col;
+      ayuda_gen_base=mod*P;
+      steps.push({desc:`Ayuda generación ${tecLabel} · ${modalLabel}`,formula:`= ${fmt0(mod)} €/kW × ${fmt1(P)} kW = ${fmtEUR(ayuda_gen_base)}`,result:fmtEUR(ayuda_gen_base),ref:`Anexo I C.1.1 · tramo ≤${tramo.max} kW`});
+      if(amianto&&tec==='fv'){const ta=findTramo(FV_AMIANTO,P); ayuda_amianto=ta.noempresa*P; steps.push({desc:'Complemento amianto',formula:`= ${ta.noempresa} × ${fmt1(P)} = ${fmtEUR(ayuda_amianto)}`,result:fmtEUR(ayuda_amianto)});}
+      if(marq&&tec==='fv'){const tm=findTramo(FV_MARQUESINAS,P); ayuda_marq=tm.noempresa*P; steps.push({desc:'Complemento marquesinas',formula:`= ${tm.noempresa} × ${fmt1(P)} = ${fmtEUR(ayuda_marq)}`,result:fmtEUR(ayuda_marq)});}
+      ayuda_gen=Math.min(ayuda_gen_base+ayuda_amianto+ayuda_marq,coste_gen);
+    } else if(benef==='empresa'){
+      const tramo=findTramo(FV_EMPRESA[tec],P); const pct=tramo[pct_key]; const csm_total=tramo.csm*P;
+      const coste_subv=Math.min(coste_gen,csm_total); ayuda_gen_base=coste_subv*pct/100;
+      steps.push({desc:`Ayuda generación · empresa ${tamEmp}`,formula:`Coste_subv = mín(${fmtEUR(coste_gen)}; ${tramo.csm}×${fmt1(P)}) = ${fmtEUR(coste_subv)}\nAyuda = ${pct}% × ${fmtEUR(coste_subv)} = ${fmtEUR(ayuda_gen_base)}`,result:fmtEUR(ayuda_gen_base),ref:`Anexo I C.1.2 · CSM ${tramo.csm} €/kW · ${pct}%`});
+      if(amianto&&tec==='fv'){const ta=findTramo(FV_AMIANTO,P); ayuda_amianto=(ta.empresa_csm*P)*pct/100; steps.push({desc:'Complemento amianto',formula:`${ta.empresa_csm}×${fmt1(P)}×${pct}% = ${fmtEUR(ayuda_amianto)}`,result:fmtEUR(ayuda_amianto)});}
+      if(marq&&tec==='fv'){const tm=findTramo(FV_MARQUESINAS,P); ayuda_marq=(tm.empresa_csm*P)*pct/100; steps.push({desc:'Complemento marquesinas',formula:`${tm.empresa_csm}×${fmt1(P)}×${pct}% = ${fmtEUR(ayuda_marq)}`,result:fmtEUR(ayuda_marq)});}
+      ayuda_gen=ayuda_gen_base+ayuda_amianto+ayuda_marq;
+    } else {
+      const tramo=findTramo(FV_PUBLICO[tec],P); const mod=modal==='ind'?tramo.ind:tramo.col;
+      ayuda_gen_base=mod*P;
+      steps.push({desc:`Ayuda generación · público`,formula:`= ${fmt0(mod)} × ${fmt1(P)} = ${fmtEUR(ayuda_gen_base)}`,result:fmtEUR(ayuda_gen_base),ref:`Anexo I C.1.3`});
+      if(amianto&&tec==='fv'){const ta=findTramo(FV_AMIANTO,P); ayuda_amianto=ta.publico*P; steps.push({desc:'Comp. amianto',formula:`${ta.publico}×${fmt1(P)}=${fmtEUR(ayuda_amianto)}`,result:fmtEUR(ayuda_amianto)});}
+      if(marq&&tec==='fv'){const tm=findTramo(FV_MARQUESINAS,P); ayuda_marq=tm.publico*P; steps.push({desc:'Comp. marquesinas',formula:`${tm.publico}×${fmt1(P)}=${fmtEUR(ayuda_marq)}`,result:fmtEUR(ayuda_marq)});}
+      ayuda_gen=Math.min(ayuda_gen_base+ayuda_amianto+ayuda_marq,coste_gen);
+    }
+    let ayuda_alm=0;
+    if(cap>0){
+      const ratio=cap/P; const cap_subv=Math.min(cap,5*P);
+      if(ratio>5) warns.push(`Ratio ${fmt(ratio,2)} kWh/kW >5: solo se subvencionan ${fmt1(cap_subv)} kWh.`);
+      if(benef==='empresa'){const tr=findTramo(ALMAC_EMP,cap_subv); const csm_alm=tr.csm*cap_subv; const coste_alm_subv=Math.min(coste_alm,csm_alm); ayuda_alm=coste_alm_subv*tr[pct_key]/100; steps.push({desc:'Ayuda almacenamiento empresa',formula:`Cap_subv ${fmt1(cap_subv)} kWh · Coste_subv ${fmtEUR(coste_alm_subv)} · Ayuda ${tr[pct_key]}% = ${fmtEUR(ayuda_alm)}`,result:fmtEUR(ayuda_alm)});}
+      else{const tr=findTramo(ALMAC_NOEMP_PUB,cap_subv); const ayuda_alm_base=tr.mod*cap_subv; ayuda_alm=Math.min(ayuda_alm_base,coste_alm); steps.push({desc:`Ayuda almacenamiento`,formula:`${tr.mod} × ${fmt1(cap_subv)} = ${fmtEUR(ayuda_alm_base)} (limitada a coste)`,result:fmtEUR(ayuda_alm)});}
+    }
+    ayuda_total=ayuda_gen+ayuda_alm; coste_total=coste_gen+coste_alm;
+    resultados={linea:'Generación eléctrica',tecnologia:tecLabel,modalidad:modalLabel,ayuda_gen,ayuda_alm,ayuda_amianto,ayuda_marq,ayuda_total,coste_total,P,cap};
+    if(tec==='fv'&&amianto) warns.push('Amianto: ≥80% potencia sobre cubierta descontaminada.');
+    if(tec==='fv'&&marq) warns.push('Marquesinas: ≥80% potencia sobre marquesinas.');
+  } else {
+    const tec=val('ay_tec_term','aerotermia'); const P=num('ay_p_term',12); const coste=num('ay_coste_term',15000);
+    const viviendas=Math.max(1,Math.round(num('ay_viviendas',1)));
+    let ayuda_term=0;
+    if(benef==='noempresa'){const t=TERM_NOEMP[tec]; const ayuda_base=t.mod*P; const tope_viv=t.tope_vivienda*viviendas; ayuda_term=Math.min(ayuda_base,tope_viv,coste); steps.push({desc:`Ayuda térmica ${t.label}`,formula:`A1=${t.mod}×${fmt1(P)}=${fmtEUR(ayuda_base)} · A2=${t.tope_vivienda}×${viviendas}=${fmtEUR(tope_viv)} · A3=${fmtEUR(coste)} → mín=${fmtEUR(ayuda_term)}`,result:fmtEUR(ayuda_term),ref:'Anexo I C.2.1'});}
+    else if(benef==='empresa'){const t=TERM_EMP[tec]; const pct=t[pct_key]; const csum_total=t.csum*P; const coste_subv=Math.min(coste,csum_total); ayuda_term=coste_subv*pct/100; steps.push({desc:`Ayuda térmica ${t.label} · ${tamEmp}`,formula:`Coste_subv=mín(${fmtEUR(coste)};${t.csum}×${fmt1(P)})=${fmtEUR(coste_subv)} · ${pct}%=${fmtEUR(ayuda_term)}`,result:fmtEUR(ayuda_term),ref:'Anexo I C.2.2'});}
+    else{const t=TERM_PUB[tec]; const csum_total=t.csum*P; const coste_subv=Math.min(coste,csum_total); ayuda_term=coste_subv*t.pct/100; steps.push({desc:`Ayuda térmica ${t.label} · público`,formula:`Coste_subv=${fmtEUR(coste_subv)} × ${t.pct}% = ${fmtEUR(ayuda_term)}`,result:fmtEUR(ayuda_term),ref:'Anexo I C.2.3'});}
+    ayuda_total=ayuda_term; coste_total=coste;
+    resultados={linea:'Térmica',tecnologia:tec,ayuda_term,ayuda_total,coste_total,P};
+    warns.push('Requisito SPF ≥ 2,5 según UNE-EN 14511.');
+  }
+  const ahorro_total_vida=kwh_cae*vida; const valor_cae=ahorro_total_vida*precio_cae;
+  if(kwh_cae>0) steps.push({desc:'Valor CAE',formula:`= ${fmt0(kwh_cae)} × ${vida} × ${fmt(precio_cae,3)} = ${fmtEUR(valor_cae)}`,result:fmtEUR(valor_cae),ref:'RD 36/2023 · acumulación ≤80%'});
+  const ayudas_acumuladas=ayuda_total+valor_cae;
+  const pct_acumulado=coste_total>0?(ayudas_acumuladas/coste_total)*100:0;
+  const inversion_neta=coste_total-ayudas_acumuladas;
+  if(benef!=='empresa'&&pct_acumulado>80) warns.push(`Acumulación ${fmt1(pct_acumulado)}% >80% (Base 5.2.1 BOPV 240/2025).`);
+  steps.push({desc:'Compatibilidad ayudas',formula:`${fmtEUR(ayuda_total)} + ${fmtEUR(valor_cae)} = ${fmtEUR(ayudas_acumuladas)} (${fmt1(pct_acumulado)}%)`,result:`${fmt1(pct_acumulado)}%`,ref:benef==='empresa'?'Reg. UE 651/2014 art.41':'80% máx (BOPV 240/2025)'});
+  steps.push({desc:'Efecto incentivador',formula:'Solicitud DEBE ser anterior a contratos, pedidos, facturas.',result:'Obligatorio',ref:'Reg. UE 651/2014 art. 6'});
+  const warnsHTML=warns.map(w=>`<div class="alert alert-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div>${w}</div></div>`).join('');
+  let detalleHTML='';
+  if(linea==='fv'){
+    detalleHTML=`<div class="metric-grid">
+      <div class="metric accent"><span class="metric-label">Ayuda generación</span><span class="metric-value">${fmt(resultados.ayuda_gen,2)}<span class="unit-suffix">€</span></span><span class="metric-note">${resultados.tecnologia} · ${resultados.modalidad} · ${fmt1(resultados.P)} kW</span></div>
+      ${resultados.ayuda_alm>0?`<div class="metric"><span class="metric-label">Ayuda almacenamiento</span><span class="metric-value">${fmt(resultados.ayuda_alm,2)}<span class="unit-suffix">€</span></span><span class="metric-note">${fmt1(resultados.cap)} kWh</span></div>`:''}
+      ${resultados.ayuda_amianto>0?`<div class="metric"><span class="metric-label">Comp. amianto</span><span class="metric-value">${fmt(resultados.ayuda_amianto,2)}<span class="unit-suffix">€</span></span></div>`:''}
+      ${resultados.ayuda_marq>0?`<div class="metric"><span class="metric-label">Comp. marquesinas</span><span class="metric-value">${fmt(resultados.ayuda_marq,2)}<span class="unit-suffix">€</span></span></div>`:''}
+    </div>`;
+  } else {
+    detalleHTML=`<div class="metric-grid"><div class="metric accent"><span class="metric-label">Ayuda térmica</span><span class="metric-value">${fmt(resultados.ayuda_term,2)}<span class="unit-suffix">€</span></span><span class="metric-note">${fmt1(resultados.P)} kW térmicos</span></div></div>`;
+  }
+  $('#ay_results').innerHTML=`${warnsHTML}
+    <div class="result-group"><div class="result-group-head"><h3 class="result-group-title">Ayuda EVE</h3><div class="result-group-meta">${resultados.linea} · ${BENEF_LABEL}${tamEmp?' · '+tamEmp:''}</div></div>${detalleHTML}</div>
+    ${kwh_cae>0?`<div class="result-group"><div class="result-group-head"><h3 class="result-group-title">CAE</h3></div><div class="metric-grid"><div class="metric accent"><span class="metric-label">Valor CAE</span><span class="metric-value">${fmt(valor_cae,2)}<span class="unit-suffix">€</span></span><span class="metric-note">${fmt0(ahorro_total_vida)} kWh × ${vida}a</span></div><div class="metric"><span class="metric-label">Ahorro anual</span><span class="metric-value">${fmt0(kwh_cae)}<span class="unit-suffix">kWh</span></span></div></div></div>`:''}
+    <div class="result-group"><div class="result-group-head"><h3 class="result-group-title">Balance económico</h3></div><div class="metric-grid">
+      <div class="metric"><span class="metric-label">Coste elegible</span><span class="metric-value">${fmt(coste_total,2)}<span class="unit-suffix">€</span></span></div>
+      <div class="metric ok"><span class="metric-label">Ayudas totales</span><span class="metric-value">${fmt(ayudas_acumuladas,2)}<span class="unit-suffix">€</span></span><span class="metric-note">${fmt1(pct_acumulado)}%</span></div>
+      <div class="metric highlight"><span class="metric-label">Inversión neta</span><span class="metric-value">${fmt(inversion_neta,2)}<span class="unit-suffix">€</span></span></div>
+    </div></div>
+    ${renderTrace(steps)}`;
+  const estado={inputs:{ay_linea:linea,ay_benef:benef,ay_emp_tam:tamEmp,ay_kwh_cae:kwh_cae,ay_vida_cae:vida,ay_precio_cae:precio_cae},results:{...resultados,ayudas_acumuladas,inversion_neta,pct_acumulado,valor_cae}};
+  if(linea==='fv'){estado.inputs.ay_tec=document.querySelector('input[name="ay_tec"]:checked').value; estado.inputs.ay_modal=document.querySelector('input[name="ay_modal"]:checked').value; estado.inputs.ay_amianto=document.querySelector('input[name="ay_amianto"]:checked').value; estado.inputs.ay_marq=document.querySelector('input[name="ay_marq"]:checked').value; estado.inputs.ay_p_gen=num('ay_p_gen'); estado.inputs.ay_presup_total=num('ay_presup_total'); estado.inputs.ay_coste_gen=num('ay_coste_gen'); estado.inputs.ay_cap_alm=num('ay_cap_alm'); estado.inputs.ay_coste_alm=num('ay_coste_alm');}
+  else{estado.inputs.ay_tec_term=val('ay_tec_term'); estado.inputs.ay_p_term=num('ay_p_term'); estado.inputs.ay_coste_term=num('ay_coste_term'); estado.inputs.ay_viviendas=num('ay_viviendas');}
+  saveState('ayudas',estado);
+  toast('Cálculo completado','ok');
+};
+
+/* ===================================================================
+   MÓDULO 06 — CABLES REBT (ITC-BT-19) · MULTI-CIRCUITO + FORMATO MTD
+   Normativa: REBT Reglamento Electrotécnico Baja Tensión
+   - Cada cálculo añade una fila a la tabla acumulada (formato MTD oficial)
+   - Selector de sección visualizada (mínima calculada u otra normalizada)
+   - Análisis por sección con resaltado visual de mínima y actual
+   =================================================================== */
+MODULES_INIT.push(function initCables() {
+  const M = $('#module-cables');
+
+  M.innerHTML = `
+    <div class="module-head">
+      <div class="module-tag">Módulo 06 · Distribución eléctrica</div>
+      <h2 class="module-title">Sección de cable · ITC-BT-19</h2>
+      <p class="module-sub">Cálculo por caída de tensión e intensidad admisible. Cada cálculo añade una fila a la tabla acumulada con formato MTD oficial del País Vasco. Permite visualizar el detalle de cualquier sección normalizada, no solo la mínima.</p>
+    </div>
+    <div class="module-body">
+      <div class="panel-inputs">
+
+        <div class="section">
+          <h4 class="section-title" data-idx="A">Identificación</h4>
+          <div class="field field-full">
+            <label for="cb_nombre">Nombre del circuito</label>
+            <div class="field-control">
+              <input class="input" type="text" id="cb_nombre" value="Circuito 1" style="font-family:var(--font-body)">
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h4 class="section-title" data-idx="B">Carga</h4>
+          ${field('cb_p', 'Potencia activa', { unit:'kW', value:5, min:0.01, step:0.01 })}
+          ${field('cb_cos', 'Factor de potencia cos φ', { unit:'—', value:0.95, min:0.6, max:1, step:0.01 })}
+          <div class="field">
+            <label>Tipo red</label>
+            <div class="field-control">
+              <div class="radio-group">
+                <label><input type="radio" name="cb_red" value="mono" checked><span>Monofásica</span></label>
+                <label><input type="radio" name="cb_red" value="tri"><span>Trifásica</span></label>
+              </div>
+            </div>
+          </div>
+          ${field('cb_v', 'Tensión nominal', { unit:'V', value:230, min:24, max:1000, step:1, help:'Mono: 230V F-N. Tri: 400V entre fases.' })}
+        </div>
+
+        <div class="section">
+          <h4 class="section-title" data-idx="C">Circuito</h4>
+          ${field('cb_l', 'Longitud del circuito', { unit:'m', value:30, min:0.5, step:0.5 })}
+          ${selectField('cb_eu_preset', 'Caída máxima admisible', [
+            {value:'1.0', label:'1,0% · línea general alimentación (ITC-BT-14)'},
+            {value:'1.5', label:'1,5% · derivación individual vivienda (ITC-BT-15)'},
+            {value:'3.0', label:'3,0% · alumbrado (ITC-BT-19)'},
+            {value:'5.0', label:'5,0% · otros usos (ITC-BT-19)'},
+            {value:'6.5', label:'6,5% · instalación generación ≥100 kW'},
+            {value:'custom', label:'Personalizado'},
+          ], '5.0')}
+          ${field('cb_eu', 'Caída máxima (editable)', { unit:'%', value:5, min:0.5, max:10, step:0.1 })}
+        </div>
+
+        <div class="section">
+          <h4 class="section-title" data-idx="D">Conductor</h4>
+          <div class="field">
+            <label>Material</label>
+            <div class="field-control">
+              <div class="radio-group">
+                <label><input type="radio" name="cb_mat" value="Cu" checked><span>Cobre</span></label>
+                <label><input type="radio" name="cb_mat" value="Al"><span>Aluminio</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Aislamiento</label>
+            <div class="field-control">
+              <div class="radio-group">
+                <label><input type="radio" name="cb_ais" value="XLPE" checked><span>XLPE/EPR (0,6/1 kV)</span></label>
+                <label><input type="radio" name="cb_ais" value="PVC"><span>PVC (450/750 V)</span></label>
+              </div>
+            </div>
+          </div>
+          ${selectField('cb_metodo', 'Método de instalación', [
+            {value:'B1', label:"B1 (MTD «A») · conductores aislados en tubos"},
+            {value:'B2', label:"B2 (MTD «B») · cables multicond. en tubos"},
+            {value:'D',  label:"D · cables enterrados directamente"},
+            {value:'E',  label:"E · multiconductores al aire libre"},
+            {value:'F',  label:"F · unipolares espaciados al aire"},
+          ], 'B1', 'UNE-HD 60364-5-52 · ITC-BT-19 tabla 1')}
+          ${field('cb_factor_c', 'Factor corrección agrupación/Tª', { unit:'—', value:1.0, min:0.3, max:1, step:0.05, help:'Producto de factores por agrupación, Tª ambiente, etc.' })}
+        </div>
+
+        <button class="btn btn-primary" onclick="cbCalcular()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Calcular y añadir circuito
+        </button>
+      </div>
+      <div class="panel-results" id="cb_results">${emptyState('Introduce los datos del primer circuito y pulsa «Calcular y añadir circuito». Cada cálculo se acumula en la tabla MTD para volcar varios circuitos a la memoria técnica.')}</div>
+    </div>`;
+
+  // Sincronizar preset → input
+  M.querySelector('#cb_eu_preset').addEventListener('change', e => {
+    const v = e.target.value;
+    if (v !== 'custom') $('#cb_eu').value = parseFloat(v);
+  });
+  // Sincronizar red mono → V=230, tri → V=400
+  M.querySelectorAll('input[name="cb_red"]').forEach(r => {
+    r.addEventListener('change', e => {
+      $('#cb_v').value = e.target.value === 'mono' ? 230 : 400;
+    });
+  });
+
+  // Estado global de los circuitos acumulados
+  window._cb_circuitos = window._cb_circuitos || [];
+  window._cb_detalle_idx = null;       // índice del circuito cuyo detalle se muestra
+  window._cb_detalle_seccion = null;   // sección visualizada (null = mínima)
+
+  // Restaurar circuitos guardados
+  const saved = loadState('cables');
+  if (saved && saved.circuitos) {
+    window._cb_circuitos = saved.circuitos;
+    cbRenderAll();
+  }
+});
+
+// =====================================================================
+// FUNCIONES GLOBALES MÓDULO 06
+// =====================================================================
+
+// Núcleo de cálculo — devuelve un objeto con todo el análisis del circuito
+window.calcCables = function(inputs) {
+  const sigma_table = {
+    Cu: { XLPE: 44, PVC: 48 },
+    Al: { XLPE: 28, PVC: 30 },
+  };
+  const factor_metodo_t = { B1: 1.00, B2: 0.91, D: 0.82, E: 1.10, F: 1.20 };
+  const ais_tension = { XLPE: '0,6/1 kV', PVC: '450/750 V' };
+  const metodo_mtd = { B1: 'A', B2: 'B', D: 'D', E: 'E', F: 'F' };
+
+  const P = inputs.P * 1000; // W
+  const cos_phi = inputs.cos_phi;
+  const red = inputs.red;
+  const V = inputs.V;
+  const L = inputs.L;
+  const eu_max = inputs.eu_max;
+  const mat = inputs.mat;
+  const ais = inputs.ais;
+  const metodo = inputs.metodo;
+  const factor_c = inputs.factor_c;
+
+  const sigma = sigma_table[mat][ais];
+  const factor_e = red === 'mono' ? 2 : Math.sqrt(3);
+  const I = red === 'mono'
+    ? P / (V * cos_phi)
+    : P / (Math.sqrt(3) * V * cos_phi);
+
+  // Criterio 1: caída de tensión
+  const e_V_max = V * eu_max / 100;
+  const S_caida_calc = (factor_e * L * I * cos_phi) / (sigma * e_V_max);
+  const S_caida = SECCIONES.find(s => s >= S_caida_calc) || 300;
+
+  // Criterio 2: intensidad admisible
+  const tabla_iadm = ais === 'XLPE' ? IADM_CU_B1_XLPE : IADM_CU_B1_PVC;
+  const factor_al = mat === 'Al' ? 0.78 : 1.0;
+  const factor_metodo = factor_metodo_t[metodo] || 1.0;
+  const factor_total = factor_al * factor_metodo * factor_c;
+  const I_necesaria = I / factor_total;
+  const S_intensidad = SECCIONES.find(s => (tabla_iadm[s] || 0) >= I_necesaria) || 300;
+
+  // Sección mínima resultante (la mayor de las dos)
+  const S_minima = Math.max(S_caida, S_intensidad);
+  const criterio_dom = S_caida >= S_intensidad ? 'caída de tensión' : 'intensidad admisible';
+
+  // Función auxiliar: análisis para una sección concreta
+  function analizarSeccion(S) {
+    const e_real_V = (factor_e * L * I * cos_phi) / (sigma * S);
+    const e_real_pct = (e_real_V / V) * 100;
+    const I_adm = (tabla_iadm[S] || 0) * factor_total;
+    // Magnetotérmico (escalones UNE-EN 60898)
+    const MAGNETO = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000];
+    const I_diseno = I * 1.25;
+    let cc_pia = MAGNETO.find(a => a >= I_diseno) || 1000;
+    if (cc_pia > I_adm) {
+      const ajustado = MAGNETO.slice().reverse().find(a => a <= I_adm && a >= I);
+      if (ajustado) cc_pia = ajustado;
+    }
+    const cumple_caida = e_real_pct <= eu_max;
+    const cumple_iadm = I_adm >= I;
+    // Composición conductores ITC-BT-19 tabla 2
+    // Neutro = fase. TT: S≤16→S_TT=S; 16<S≤35→S_TT=16; S>35→S_TT=S/2
+    let S_TT;
+    if (S <= 16) S_TT = S;
+    else if (S <= 35) S_TT = 16;
+    else S_TT = S / 2;
+    const composicion = red === 'mono'
+      ? `2×${S} + TT ${S_TT} mm² ${mat}`
+      : `3×${S} + N ${S} + TT ${S_TT} mm² ${mat}`;
+    return { S, e_real_V, e_real_pct, I_adm, cc_pia, cumple_caida, cumple_iadm, cumple:(cumple_caida && cumple_iadm), composicion, S_TT };
+  }
+
+  const analisisMinima = analizarSeccion(S_minima);
+
+  return {
+    inputs: { ...inputs, P_w: P },
+    I, factor_e, sigma, factor_total, factor_al, factor_metodo, factor_c,
+    S_caida, S_intensidad, S_minima, criterio_dom,
+    analisisMinima,
+    analizarSeccion,  // función reutilizable
+    metaTexto: {
+      ais_tension: ais_tension[ais],
+      metodo_mtd: metodo_mtd[metodo] || metodo,
+    },
+  };
+};
+
+// Acción del botón: calcular el circuito actual y añadirlo a la tabla
+window.cbCalcular = function() {
+  const nombre = (document.getElementById('cb_nombre').value || '').trim() || `Circuito ${window._cb_circuitos.length + 1}`;
+  const red = document.querySelector('input[name="cb_red"]:checked')?.value || 'mono';
+  const inputs = {
+    nombre,
+    P: num('cb_p', 5),
+    cos_phi: num('cb_cos', 0.95),
+    red,
+    V: num('cb_v', red === 'mono' ? 230 : 400),
+    L: num('cb_l', 30),
+    eu_max: num('cb_eu', 5),
+    mat: document.querySelector('input[name="cb_mat"]:checked')?.value || 'Cu',
+    ais: document.querySelector('input[name="cb_ais"]:checked')?.value || 'XLPE',
+    metodo: val('cb_metodo', 'B1'),
+    factor_c: num('cb_factor_c', 1.0),
+  };
+
+  const calc = calcCables(inputs);
+
+  // Construir registro persistente (sin la función analizarSeccion)
+  const registro = {
+    nombre,
+    inputs,
+    I: calc.I,
+    sigma: calc.sigma,
+    factor_total: calc.factor_total,
+    factor_e: calc.factor_e,
+    S_caida: calc.S_caida,
+    S_intensidad: calc.S_intensidad,
+    S_minima: calc.S_minima,
+    criterio_dom: calc.criterio_dom,
+    metaTexto: calc.metaTexto,
+  };
+
+  window._cb_circuitos.push(registro);
+  window._cb_detalle_idx = window._cb_circuitos.length - 1;
+  window._cb_detalle_seccion = null;  // por defecto, mínima
+
+  // Auto-incrementar nombre por defecto del siguiente
+  document.getElementById('cb_nombre').value = `Circuito ${window._cb_circuitos.length + 1}`;
+
+  saveState('cables', { circuitos: window._cb_circuitos });
+  cbRenderAll();
+  toast(`Circuito «${nombre}» añadido. Sección: ${calc.S_minima} mm²`, 'ok');
+};
+
+// Reconstruir registro → calc completo (incluye analizarSeccion)
+window.cbRehidratar = function(reg) {
+  return calcCables(reg.inputs);
+};
+
+// Renderizar toda la zona de resultados (tabla MTD + detalle)
+window.cbRenderAll = function() {
+  const cont = document.getElementById('cb_results');
+  if (!cont) return;
+  const circuitos = window._cb_circuitos || [];
+
+  if (circuitos.length === 0) {
+    cont.innerHTML = emptyState('Introduce los datos del primer circuito y pulsa «Calcular y añadir circuito». Cada cálculo se acumula en la tabla MTD para volcar varios circuitos a la memoria técnica.');
+    return;
+  }
+
+  // Construir tabla MTD acumulada
+  let filasHtml = '';
+  circuitos.forEach((reg, idx) => {
+    const calc = cbRehidratar(reg);
+    const a = calc.analisisMinima;
+    const selected = idx === window._cb_detalle_idx;
+    filasHtml += `
+      <tr class="${selected ? 'cb-row-selected' : ''}">
+        <td class="cb-nombre">${reg.nombre}</td>
+        <td>${fmt0(reg.inputs.P * 1000)}</td>
+        <td>${fmt0(reg.inputs.V)}</td>
+        <td>${fmt(calc.I, 2)}</td>
+        <td>${a.composicion}</td>
+        <td>${reg.metaTexto.ais_tension}</td>
+        <td>${reg.metaTexto.metodo_mtd}</td>
+        <td>${fmt1(a.I_adm)}</td>
+        <td>${a.cc_pia}</td>
+        <td>${fmt1(reg.inputs.L)}</td>
+        <td>${fmt(a.e_real_V, 2)}</td>
+        <td>
+          <button class="cb-btn-mini" onclick="cbVerDetalle(${idx})" title="Ver detalle">Ver</button>
+          <button class="cb-btn-mini cb-btn-del" onclick="cbRemoveCircuito(${idx})" title="Eliminar">×</button>
+        </td>
+      </tr>`;
+  });
+
+  let html = `
+    <div class="result-group">
+      <div class="result-group-head">
+        <h3 class="result-group-title">Cuadro resumen de cálculo de circuitos</h3>
+        <div class="result-group-meta">${circuitos.length} circuito${circuitos.length>1?'s':''} · formato MTD oficial</div>
+      </div>
+
+      <div class="cb-table-wrap" style="overflow-x:auto">
+        <table class="cb-table-mtd">
+          <thead>
+            <tr class="cb-mtd-title">
+              <th colspan="12">CUADRO RESUMEN DE CÁLCULO DE CIRCUITOS</th>
+            </tr>
+            <tr class="cb-mtd-cols">
+              <th class="cb-circuitos">CIRCUITOS</th>
+              <th class="cb-vertical">Potencia de cálculo</th>
+              <th class="cb-vertical">Tensión de cálculo</th>
+              <th class="cb-vertical">Intensidad de cálculo</th>
+              <th class="cb-vertical">nº conductores sección material</th>
+              <th class="cb-vertical">Aislamiento tensión nominal</th>
+              <th class="cb-vertical">Tipo de instalación</th>
+              <th class="cb-vertical">Intensidad máxima admisible</th>
+              <th class="cb-vertical">C/C PIA</th>
+              <th class="cb-vertical">Longitud</th>
+              <th class="cb-vertical">Caída de Tensión</th>
+              <th class="cb-acciones"></th>
+            </tr>
+            <tr class="cb-mtd-units">
+              <th></th>
+              <th>W</th>
+              <th>V</th>
+              <th>A</th>
+              <th>Nº-mm² Cu/Al</th>
+              <th>V</th>
+              <th>(4)</th>
+              <th>A</th>
+              <th>A</th>
+              <th>m</th>
+              <th>V</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>${filasHtml}</tbody>
+        </table>
+      </div>
+
+      <div class="cb-toolbar-circuitos">
+        <button class="btn btn-secondary" onclick="cbExportarTablaCSV()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar CSV (Excel)
+        </button>
+        <button class="btn btn-secondary" onclick="window.print()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir tabla MTD
+        </button>
+        <button class="btn btn-secondary cb-btn-borrar" onclick="cbBorrarTodos()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          Borrar todos
+        </button>
+      </div>
+    </div>
+  `;
+
+  // Detalle del circuito seleccionado
+  if (window._cb_detalle_idx !== null && window._cb_circuitos[window._cb_detalle_idx]) {
+    html += cbRenderDetalleHTML(window._cb_detalle_idx);
+  }
+
+  cont.innerHTML = html;
+};
+
+// Renderizar bloque de detalle de un circuito (con selector de sección y análisis)
+window.cbRenderDetalleHTML = function(idx) {
+  const reg = window._cb_circuitos[idx];
+  if (!reg) return '';
+  const calc = cbRehidratar(reg);
+  const S_actual = window._cb_detalle_seccion !== null ? window._cb_detalle_seccion : calc.S_minima;
+  const a_actual = calc.analizarSeccion(S_actual);
+
+  // Opciones del selector: mínima + todas las secciones normalizadas
+  const opcionesSelector = SECCIONES.map(s => {
+    const esMinima = s === calc.S_minima;
+    const sel = (window._cb_detalle_seccion === null && esMinima) || (window._cb_detalle_seccion === s);
+    const etiqueta = esMinima ? `${s} mm² · MÍNIMA TÉCNICA` : `${s} mm²`;
+    return `<option value="${s}"${sel ? ' selected' : ''}>${etiqueta}</option>`;
+  }).join('');
+
+  // Análisis por sección (rango contiguo a la mínima)
+  const idxMin = SECCIONES.indexOf(calc.S_minima);
+  const desde = Math.max(0, idxMin - 2);
+  const hasta = Math.min(SECCIONES.length, idxMin + 6);
+  const rango = SECCIONES.slice(desde, hasta);
+
+  const filasAnalisis = rango.map(s => {
+    const r = calc.analizarSeccion(s);
+    const esMin = s === calc.S_minima;
+    const esActual = s === S_actual;
+    let clase = '';
+    if (esMin && esActual) clase = 'cb-row-minima cb-row-actual';
+    else if (esMin) clase = 'cb-row-minima';
+    else if (esActual) clase = 'cb-row-actual';
+    const star = esMin ? '★ ' : '';
+    const arrow = esActual && !esMin ? '→ ' : '';
+    return `
+      <tr class="${clase}" onclick="cbCambiarSeccion(${s})" style="cursor:pointer">
+        <td><strong>${arrow}${star}${s} mm²</strong> ${esMin ? '<span class="cb-tag cb-tag-min">mínima</span>' : ''}${esActual && !esMin ? '<span class="cb-tag cb-tag-act">visualizada</span>' : ''}</td>
+        <td class="num ${r.cumple_caida ? '' : 'cb-bad'}">${fmt(r.e_real_pct, 3)}%</td>
+        <td class="num">${fmt(r.e_real_V, 2)}</td>
+        <td class="num ${r.cumple_iadm ? '' : 'cb-bad'}">${fmt1(r.I_adm)}</td>
+        <td class="num">${r.cc_pia}</td>
+        <td class="cb-cumple">${r.cumple ? '<span class="cb-ok">✓</span>' : '<span class="cb-bad">✗</span>'}</td>
+      </tr>`;
+  }).join('');
+
+  // Trazabilidad adaptada a la sección actual
+  const steps = [
+    {
+      desc: `Intensidad de la carga (${reg.inputs.red === 'mono' ? 'monofásica' : 'trifásica'})`,
+      formula: reg.inputs.red === 'mono'
+        ? `I = P / (V × cosφ) = ${fmt0(reg.inputs.P * 1000)} / (${reg.inputs.V} × ${reg.inputs.cos_phi}) = ${fmt(calc.I, 2)} A`
+        : `I = P / (√3 × V × cosφ) = ${fmt0(reg.inputs.P * 1000)} / (1,732 × ${reg.inputs.V} × ${reg.inputs.cos_phi}) = ${fmt(calc.I, 2)} A`,
+      result: `${fmt(calc.I, 2)} A`,
+    },
+    {
+      desc: 'Caída de tensión máxima admisible',
+      formula: `Δu_máx = V × ${reg.inputs.eu_max}% = ${reg.inputs.V} × ${reg.inputs.eu_max}/100 = ${fmt(reg.inputs.V * reg.inputs.eu_max / 100, 2)} V`,
+      result: `${fmt(reg.inputs.V * reg.inputs.eu_max / 100, 2)} V`,
+      ref: 'ITC-BT-19'
+    },
+    {
+      desc: 'Sección mínima por caída de tensión',
+      formula: reg.inputs.red === 'mono'
+        ? `S ≥ 2·L·I·cosφ / (σ·Δu) = 2·${reg.inputs.L}·${fmt(calc.I, 2)}·${reg.inputs.cos_phi} / (${calc.sigma}·${fmt(reg.inputs.V * reg.inputs.eu_max / 100, 2)}) → ${fmt(calc.S_caida, 1)} mm²`
+        : `S ≥ √3·L·I·cosφ / (σ·Δu) = 1,732·${reg.inputs.L}·${fmt(calc.I, 2)}·${reg.inputs.cos_phi} / (${calc.sigma}·${fmt(reg.inputs.V * reg.inputs.eu_max / 100, 2)}) → ${fmt(calc.S_caida, 1)} mm²`,
+      result: `${fmt(calc.S_caida, 1)} mm²`,
+      ref: `σ_${reg.inputs.mat}/${reg.inputs.ais} = ${calc.sigma} m/Ω·mm²`
+    },
+    {
+      desc: 'Sección mínima por intensidad admisible',
+      formula: `Factor total = ${reg.inputs.mat === 'Al' ? '0,78 (Al)' : '1,00 (Cu)'} × ${calc.factor_metodo} (${reg.inputs.metodo}) × ${calc.factor_c} (agrup./Tª) = ${fmt(calc.factor_total, 2)}\nI_necesaria = ${fmt(calc.I, 2)} / ${fmt(calc.factor_total, 2)} = ${fmt(calc.I / calc.factor_total, 1)} A → ${fmt(calc.S_intensidad, 1)} mm²`,
+      result: `${fmt(calc.S_intensidad, 1)} mm²`,
+      ref: 'ITC-BT-19 tabla 1 · UNE-HD 60364-5-52'
+    },
+    {
+      desc: 'Sección mínima técnica resultante',
+      formula: `S_min = máx(S_caída, S_intensidad) = máx(${fmt(calc.S_caida, 1)}; ${fmt(calc.S_intensidad, 1)}) = ${fmt(calc.S_minima, 1)} mm²\nCriterio dominante: ${calc.criterio_dom}`,
+      result: `${fmt(calc.S_minima, 1)} mm² ${reg.inputs.mat}`,
+    },
+    {
+      desc: `Verificación con sección VISUALIZADA (${S_actual} mm²)`,
+      formula: `Δu real = ${fmt(a_actual.e_real_V, 2)} V (${fmt(a_actual.e_real_pct, 3)}%) ${a_actual.cumple_caida ? '≤' : '>'} ${reg.inputs.eu_max}%\nI_admisible = ${fmt1(a_actual.I_adm)} A ${a_actual.cumple_iadm ? '≥' : '<'} I = ${fmt(calc.I, 2)} A\nComposición: ${a_actual.composicion}\nProtección PIA: ${a_actual.cc_pia} A curva C`,
+      result: a_actual.cumple ? 'OK' : 'NO CUMPLE',
+      note: S_actual === calc.S_minima ? 'Sección elegida = mínima técnica.' : `Sección elegida ${S_actual > calc.S_minima ? 'mayor' : 'menor'} que la mínima técnica (${calc.S_minima} mm²).`
+    },
+  ];
+
+  return `
+    <div class="result-group">
+      <div class="result-group-head">
+        <h3 class="result-group-title">Detalle · ${reg.nombre}</h3>
+        <div class="result-group-meta">${reg.inputs.mat} ${reg.inputs.ais} · ${reg.inputs.metodo} (MTD «${reg.metaTexto.metodo_mtd}») · ${reg.inputs.red === 'mono' ? 'Mono' : 'Tri'} ${reg.inputs.V}V</div>
+      </div>
+
+      <div class="cb-detalle-toolbar">
+        <label for="cb_sel_seccion"><strong>Visualizar con sección:</strong></label>
+        <select id="cb_sel_seccion" class="select" onchange="cbCambiarSeccion(parseFloat(this.value))" style="max-width:280px">
+          ${opcionesSelector}
+        </select>
+        <span class="cb-detalle-info">Mín. técnica: <strong>${calc.S_minima} mm²</strong> · criterio: ${calc.criterio_dom}</span>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric accent highlight">
+          <span class="metric-label">Sección visualizada</span>
+          <span class="metric-value">${fmt(S_actual, 1)}<span class="unit-suffix">mm² ${reg.inputs.mat}</span></span>
+          <span class="metric-note">${a_actual.composicion}</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Intensidad circuito</span>
+          <span class="metric-value">${fmt(calc.I, 1)}<span class="unit-suffix">A</span></span>
+          <span class="metric-note">cos φ = ${reg.inputs.cos_phi}</span>
+        </div>
+        <div class="metric ${a_actual.cumple_caida ? 'ok' : 'warn'}">
+          <span class="metric-label">Caída real</span>
+          <span class="metric-value">${fmt(a_actual.e_real_pct, 2)}<span class="unit-suffix">%</span></span>
+          <span class="metric-note">${fmt(a_actual.e_real_V, 2)} V · límite ${reg.inputs.eu_max}%</span>
+        </div>
+        <div class="metric ${a_actual.cumple_iadm ? 'ok' : 'warn'}">
+          <span class="metric-label">I admisible</span>
+          <span class="metric-value">${fmt1(a_actual.I_adm)}<span class="unit-suffix">A</span></span>
+          <span class="metric-note">PIA ${a_actual.cc_pia} A curva C</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-group">
+      <div class="result-group-head">
+        <h3 class="result-group-title">Análisis por sección</h3>
+        <div class="result-group-meta">click en una fila para visualizar</div>
+      </div>
+      <table class="cb-table-analisis">
+        <thead>
+          <tr>
+            <th>Sección</th>
+            <th class="num">Δu</th>
+            <th class="num">Δu (V)</th>
+            <th class="num">I_adm (A)</th>
+            <th class="num">C/C PIA (A)</th>
+            <th>Cumple</th>
+          </tr>
+        </thead>
+        <tbody>${filasAnalisis}</tbody>
+      </table>
+      <div class="cb-leyenda" style="display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-3);padding:var(--s-2) var(--s-3);background:var(--paper-soft);border-radius:3px;font-size:var(--fs-xs);color:var(--ink-muted)">
+        <span><span class="cb-tag cb-tag-min">mínima</span> sección mínima técnica calculada</span>
+        <span><span class="cb-tag cb-tag-act">visualizada</span> sección elegida en el selector</span>
+      </div>
+    </div>
+
+    ${renderTrace(steps)}
+  `;
+};
+
+// Cambiar la sección visualizada del circuito en detalle
+window.cbCambiarSeccion = function(seccion) {
+  if (window._cb_detalle_idx === null) return;
+  const reg = window._cb_circuitos[window._cb_detalle_idx];
+  if (!reg) return;
+  const calc = cbRehidratar(reg);
+  // Si se elige la mínima, guardamos null (significa "mínima dinámica")
+  window._cb_detalle_seccion = seccion === calc.S_minima ? null : seccion;
+  cbRenderAll();
+};
+
+// Cambiar el circuito en detalle
+window.cbVerDetalle = function(idx) {
+  window._cb_detalle_idx = idx;
+  window._cb_detalle_seccion = null;
+  cbRenderAll();
+  // Hacer scroll suave al detalle
+  setTimeout(() => {
+    const det = document.querySelector('#cb_results .result-group:nth-of-type(2)');
+    if (det) det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 50);
+};
+
+// Eliminar un circuito de la tabla
+window.cbRemoveCircuito = function(idx) {
+  const reg = window._cb_circuitos[idx];
+  if (!reg) return;
+  if (!confirm(`¿Eliminar el circuito «${reg.nombre}» de la tabla?`)) return;
+  window._cb_circuitos.splice(idx, 1);
+  // Ajustar detalle activo
+  if (window._cb_detalle_idx === idx) {
+    window._cb_detalle_idx = window._cb_circuitos.length > 0 ? 0 : null;
+    window._cb_detalle_seccion = null;
+  } else if (window._cb_detalle_idx !== null && idx < window._cb_detalle_idx) {
+    window._cb_detalle_idx--;
+  }
+  saveState('cables', { circuitos: window._cb_circuitos });
+  cbRenderAll();
+  toast('Circuito eliminado', 'ok');
+};
+
+// Borrar todos los circuitos
+window.cbBorrarTodos = function() {
+  if (window._cb_circuitos.length === 0) return;
+  if (!confirm(`¿Borrar los ${window._cb_circuitos.length} circuitos de la tabla? Esta acción no se puede deshacer.`)) return;
+  window._cb_circuitos = [];
+  window._cb_detalle_idx = null;
+  window._cb_detalle_seccion = null;
+  saveState('cables', { circuitos: [] });
+  cbRenderAll();
+  toast('Tabla de circuitos vacía', 'ok');
+};
+
+// Exportar la tabla acumulada a CSV (formato MTD, separador ; para Excel ES)
+window.cbExportarTablaCSV = function() {
+  if (window._cb_circuitos.length === 0) {
+    toast('No hay circuitos para exportar', 'err');
+    return;
+  }
+  const cabecera = [
+    'CIRCUITOS',
+    'Potencia de cálculo (W)',
+    'Tensión de cálculo (V)',
+    'Intensidad de cálculo (A)',
+    'nº conductores · sección · material (Nº-mm² Cu/Al)',
+    'Aislamiento tensión nominal (V)',
+    'Tipo de instalación',
+    'Intensidad máxima admisible (A)',
+    'C/C PIA (A)',
+    'Longitud (m)',
+    'Caída de Tensión (V)',
+  ];
+  const filas = window._cb_circuitos.map(reg => {
+    const calc = cbRehidratar(reg);
+    const a = calc.analisisMinima;
+    return [
+      reg.nombre,
+      fmt0(reg.inputs.P * 1000),
+      fmt0(reg.inputs.V),
+      fmt(calc.I, 2),
+      a.composicion,
+      reg.metaTexto.ais_tension,
+      reg.metaTexto.metodo_mtd,
+      fmt1(a.I_adm),
+      a.cc_pia,
+      fmt1(reg.inputs.L),
+      fmt(a.e_real_V, 2),
+    ];
+  });
+  // Escapar comillas y envolver en comillas
+  const csv = [cabecera, ...filas].map(fila =>
+    fila.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')
+  ).join('\r\n');
+  // BOM UTF-8 para que Excel ES lo abra bien
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cuadro_circuitos_MTD_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Tabla exportada en formato CSV', 'ok');
+};
+
+/* ===================================================================
+   MÓDULO 07 — LEGIONELLA (ACS)
+   Normativa: RD 487/2022 · UNE 100030:2017
+   =================================================================== */
+MODULES_INIT.push(function initLegionella() {
+  const M = $('#module-legionella');
+
+  M.innerHTML = `
+    <div class="module-head">
+      <div class="module-tag">Módulo 07 · Sanitario</div>
+      <h2 class="module-title">Prevención de Legionella · ACS</h2>
+      <p class="module-sub">Verificación de temperaturas según RD 487/2022 y cálculo de tiempo de recuperación del acumulador. Energía necesaria para choque térmico preventivo.</p>
+    </div>
+    <div class="module-body">
+      <div class="panel-inputs">
+
+        <div class="section">
+          <h4 class="section-title" data-idx="A">Instalación</h4>
+          ${field('lg_v_acum', 'Volumen acumulador', { unit:'L', value:300, min:10, max:100000, step:10 })}
+          ${field('lg_v_circuito', 'Volumen circuito distribución+retorno', { unit:'L', value:30, min:0, max:10000, step:5, help:'Estima volumen en tuberías. Para choque térmico debe calentarse todo.' })}
+          ${field('lg_p', 'Potencia intercambio (caldera/BC)', { unit:'kW', value:18, min:1, max:500, step:0.5 })}
+        </div>
+
+        <div class="section">
+          <h4 class="section-title" data-idx="B">Temperaturas</h4>
+          ${field('lg_t_acum', 'Tª acumulación (consigna)', { unit:'°C', value:60, min:30, max:95, step:1, help:'Mínimo reglamentario 60°C en acumulador' })}
+          ${field('lg_t_dist', 'Tª distribución (salida)', { unit:'°C', value:55, min:30, max:95, step:1, help:'Mínimo 50°C en cualquier punto de consumo' })}
+          ${field('lg_t_retorno', 'Tª retorno', { unit:'°C', value:50, min:30, max:95, step:1, help:'Mínimo 50°C en retorno del anillo de recirculación' })}
+          ${field('lg_t_fria', 'Tª agua fría de red', { unit:'°C', value:12, min:5, max:25, step:1, help:'Valor típico red urbana (media anual)' })}
+        </div>
+
+        <div class="section">
+          <h4 class="section-title" data-idx="C">Tratamiento</h4>
+          ${selectField('lg_trat', 'Método de desinfección', [
+            {value:'termico',  label:'Choque térmico (70°C durante 2h)'},
+            {value:'continuo', label:'Mantenimiento temperaturas (T≥60°C continuo)'},
+            {value:'quimico',  label:'Cloración de choque (preventivo anual)'},
+            {value:'uv',       label:'Radiación UV (complementario)'},
+          ], 'continuo')}
+          ${field('lg_periodicidad', 'Periodicidad choque térmico', { unit:'meses', value:12, min:1, max:24, step:1, help:'Anual en sistemas ACS bien mantenidos; trimestral/mensual en riesgo alto (UNE 100030 tabla 2)' })}
+        </div>
+
+        <div class="section">
+          <h4 class="section-title" data-idx="D">Operación</h4>
+          ${field('lg_consumo_dia', 'Consumo ACS diario', { unit:'L/día', value:280, min:10, max:100000, step:10 })}
+          ${field('lg_consumo_punta', 'Consumo punta 1 h', { unit:'L/h', value:60, min:1, max:10000, step:1, help:'Consumo máximo horario para verificar suficiencia del acumulador' })}
+        </div>
+
+        <button class="btn btn-primary" onclick="calcLegionella()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Verificar
+        </button>
+      </div>
+      <div class="panel-results" id="lg_results">${emptyState('Introduce volumen, potencia y temperaturas del sistema. Verifica cumplimiento con RD 487/2022 y calcula energía/tiempo para choque térmico.')}</div>
+    </div>`;
+
+  const saved = loadState('legionella');
+  if (saved && saved.inputs) {
+    Object.entries(saved.inputs).forEach(([k,v]) => {
+      const el = document.getElementById(k);
+      if (el) el.value = v;
+    });
+  }
+});
+
+window.calcLegionella = function() {
+  const V_acum = num('lg_v_acum', 300);
+  const V_circ = num('lg_v_circuito', 30);
+  const V_total = V_acum + V_circ;
+  const P = num('lg_p', 18);
+  const T_acum = num('lg_t_acum', 60);
+  const T_dist = num('lg_t_dist', 55);
+  const T_retorno = num('lg_t_retorno', 50);
+  const T_fria = num('lg_t_fria', 12);
+  const trat = val('lg_trat', 'continuo');
+  const periodicidad = num('lg_periodicidad', 12);
+  const cons_dia = num('lg_consumo_dia', 280);
+  const cons_punta = num('lg_consumo_punta', 60);
+
+  const cp = 4.186; // kJ/kg·K
+  const rho = 1;    // kg/L
+
+  // Verificación normativa
+  const cumplimientos = [
+    { label:'Tª acumulación ≥ 60°C',    ok: T_acum >= 60,    valor: `${T_acum}°C`,             ref:'RD 487/2022 art. 8' },
+    { label:'Tª distribución ≥ 50°C',   ok: T_dist >= 50,    valor: `${T_dist}°C`,             ref:'RD 487/2022 · en cualquier punto de consumo' },
+    { label:'Tª retorno ≥ 50°C',        ok: T_retorno >= 50, valor: `${T_retorno}°C`,          ref:'RD 487/2022 · anillo recirculación' },
+    { label:'Salto ACS ≤ 10°C circuito',ok: (T_dist - T_retorno) <= 10, valor:`ΔT = ${T_dist-T_retorno}°C`, ref:'UNE 100030 · indicador pérdidas térmicas anillo' },
+  ];
+  const num_no_cumple = cumplimientos.filter(c => !c.ok).length;
+
+  // Tiempo recuperación
+  const deltaT_recup = T_acum - T_fria;
+  const E_recup = V_acum * rho * cp * deltaT_recup;
+  const t_recup_s = E_recup / P;
+  const t_recup_min = t_recup_s / 60;
+  const t_recup_h = t_recup_min / 60;
+
+  // Volumen útil mezcla a 40°C
+  const T_uso = 40;
+  const V_util = V_acum * (T_acum - T_uso) / (T_uso - T_fria);
+  const autonomia_min = V_util / cons_punta * 60;
+
+  // Choque térmico
+  const T_choque = 70;
+  const deltaT_choque = T_choque - T_acum;
+  const E_choque_subida = V_total * rho * cp * Math.max(deltaT_choque, 0);
+  const t_choque_subida_min = E_choque_subida > 0 ? (E_choque_subida / P) / 60 : 0;
+  const P_mantenim = P * 0.08;
+  const E_choque_manten = P_mantenim * 2 * 3600;
+  const E_choque_total = E_choque_subida + E_choque_manten;
+  const p_energia = 0.17;
+  const coste_choque_unit = (E_choque_total / 3600) * p_energia;
+  const coste_choque_anual = coste_choque_unit * (12 / periodicidad);
+
+  const V_min_rec = cons_punta;
+
+  const warns = [];
+  if (num_no_cumple > 0) warns.push(`${num_no_cumple} incumplimiento(s) del RD 487/2022. Revisa temperaturas marcadas en rojo.`);
+  if (V_acum < V_min_rec) warns.push(`Volumen acumulador ${V_acum}L < consumo punta ${cons_punta}L/h. Considera aumentar a ≥${V_min_rec}L.`);
+  if (t_recup_h > 3) warns.push(`Tiempo de recuperación ${fmt1(t_recup_h)}h es excesivo. Aumenta potencia o reduce volumen.`);
+  if (trat !== 'continuo' && T_acum < 60) warns.push('Sin mantenimiento continuo ≥60°C es imprescindible disponer de protocolo documentado de choque térmico o desinfección química.');
+  if ((T_dist - T_retorno) > 10) warns.push('Salto ACS >10°C en circuito: indica pérdidas térmicas importantes o bajo caudal en anillo. Revisa aislamiento y bomba de recirculación.');
+
+  const steps = [
+    {
+      desc: 'Verificación temperaturas normativas',
+      formula: cumplimientos.map(c => `${c.ok?'✓':'✗'} ${c.label} → ${c.valor}`).join('\n'),
+      result: num_no_cumple === 0 ? 'CUMPLE' : `${num_no_cumple} fallo(s)`,
+      ref: 'RD 487/2022 · temperaturas mínimas sistema ACS con recirculación'
+    },
+    {
+      desc: 'Tiempo de recuperación del acumulador',
+      formula: `E = V × ρ × cp × ΔT = ${V_acum} × 1 × 4,186 × ${fmt0(deltaT_recup)} = ${fmt0(E_recup)} kJ\nt = E / P = ${fmt0(E_recup)} / ${P} = ${fmt0(t_recup_s)} s = ${fmt1(t_recup_min)} min`,
+      result: `${fmt1(t_recup_min)} min`,
+      ref: 'cp_agua = 4,186 kJ/kg·K · ρ_agua ≈ 1 kg/L',
+    },
+    {
+      desc: 'Volumen útil acumulador (mezcla a 40°C uso)',
+      formula: `V_útil = V × (T_acum − T_uso) / (T_uso − T_fría)\n       = ${V_acum} × (${T_acum} − ${T_uso}) / (${T_uso} − ${T_fria})\n       = ${fmt0(V_util)} L a temperatura de uso`,
+      result: `${fmt0(V_util)} L`,
+      note: 'Autonomía a consumo punta: ' + fmt0(autonomia_min) + ' min'
+    },
+    {
+      desc: 'Energía choque térmico (elevación a 70°C)',
+      formula: deltaT_choque > 0
+        ? `E_sub = V_total × cp × ΔT = ${fmt0(V_total)} × 4,186 × ${fmt0(deltaT_choque)} = ${fmt0(E_choque_subida)} kJ\nt_subida = E / P = ${fmt1(t_choque_subida_min)} min`
+        : `No requiere elevación adicional (T_acum=${T_acum}°C ≥ 70°C)`,
+      result: `${fmt1(t_choque_subida_min)} min subida`,
+    },
+    {
+      desc: 'Energía mantenimiento 2h a 70°C',
+      formula: `P_pérdidas ≈ 0,08 × P_nom = ${fmt(P_mantenim,2)} kW\nE_manten = P_pérd × 2h × 3600 = ${fmt0(E_choque_manten)} kJ\nE_total = E_subida + E_manten = ${fmt0(E_choque_total)} kJ = ${fmt1(E_choque_total/3600)} kWh`,
+      result: `${fmt1(E_choque_total/3600)} kWh/ciclo`,
+      ref: 'UNE 100030 punto 6.3 · pérdidas aproximadas 5-10% de P_nom según aislamiento',
+    },
+    {
+      desc: 'Coste energético choque térmico',
+      formula: `C_unit = E_kWh × precio = ${fmt1(E_choque_total/3600)} × ${p_energia} = ${fmtEUR(coste_choque_unit)}\nC_anual = C_unit × (12/periodicidad) = ${fmtEUR(coste_choque_unit)} × (12/${periodicidad}) = ${fmtEUR(coste_choque_anual)}`,
+      result: fmtEUR(coste_choque_anual) + '/año',
+    },
+  ];
+
+  const warnsHTML = warns.map(w => `<div class="alert alert-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div>${w}</div></div>`).join('');
+
+  const cumplTabla = `
+    <table class="tech-table">
+      <thead>
+        <tr><th>Parámetro</th><th class="num">Valor</th><th class="num">Requisito</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        ${cumplimientos.map(c => `
+          <tr>
+            <td>${c.label}</td>
+            <td class="num">${c.valor}</td>
+            <td class="num" style="color:var(--ink-muted)">${c.ref.split('·')[0]}</td>
+            <td style="color:${c.ok?'var(--botanic)':'var(--rust)'};font-weight:500">${c.ok?'✓ CUMPLE':'✗ NO CUMPLE'}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+
+  const html = `
+    ${warnsHTML}
+    <div class="result-group">
+      <div class="result-group-head">
+        <h3 class="result-group-title">Verificación normativa</h3>
+        <div class="result-group-meta">RD 487/2022 · UNE 100030</div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric ${num_no_cumple === 0 ? 'ok' : 'warn'} highlight">
+          <span class="metric-label">Cumplimiento</span>
+          <span class="metric-value">${num_no_cumple === 0 ? '✓ OK' : fmt0(num_no_cumple) + ' fallo(s)'}</span>
+          <span class="metric-note">${cumplimientos.length} verificaciones</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Tª acumulación</span>
+          <span class="metric-value">${T_acum}<span class="unit-suffix">°C</span></span>
+          <span class="metric-note">mín. normativo 60°C</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Tª distribución</span>
+          <span class="metric-value">${T_dist}<span class="unit-suffix">°C</span></span>
+          <span class="metric-note">mín. normativo 50°C</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Tª retorno</span>
+          <span class="metric-value">${T_retorno}<span class="unit-suffix">°C</span></span>
+          <span class="metric-note">mín. normativo 50°C</span>
+        </div>
+      </div>
+      ${cumplTabla}
+    </div>
+
+    <div class="result-group">
+      <div class="result-group-head">
+        <h3 class="result-group-title">Acumulador</h3>
+        <div class="result-group-meta">${V_acum} L · P = ${P} kW</div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric accent">
+          <span class="metric-label">Tiempo recuperación</span>
+          <span class="metric-value">${fmt1(t_recup_min)}<span class="unit-suffix">min</span></span>
+          <span class="metric-note">desde ${T_fria}°C hasta ${T_acum}°C</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Volumen útil a 40°C</span>
+          <span class="metric-value">${fmt0(V_util)}<span class="unit-suffix">L</span></span>
+          <span class="metric-note">ley de mezcla</span>
+        </div>
+        <div class="metric ${autonomia_min < 30 ? 'warn' : 'ok'}">
+          <span class="metric-label">Autonomía en punta</span>
+          <span class="metric-value">${fmt0(autonomia_min)}<span class="unit-suffix">min</span></span>
+          <span class="metric-note">a ${cons_punta} L/h punta</span>
+        </div>
+        <div class="metric ${V_acum < V_min_rec ? 'warn' : 'ok'}">
+          <span class="metric-label">V vs recomendado</span>
+          <span class="metric-value">${fmt0(V_acum)}<span class="unit-suffix">L</span></span>
+          <span class="metric-note">mín. recomendado ${fmt0(V_min_rec)} L</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-group">
+      <div class="result-group-head">
+        <h3 class="result-group-title">Choque térmico preventivo</h3>
+        <div class="result-group-meta">70°C / 2h · cada ${periodicidad} meses</div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric">
+          <span class="metric-label">Energía por ciclo</span>
+          <span class="metric-value">${fmt1(E_choque_total/3600)}<span class="unit-suffix">kWh</span></span>
+          <span class="metric-note">subida + 2h mantenimiento</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Tiempo subida ${T_acum}→70°C</span>
+          <span class="metric-value">${fmt1(t_choque_subida_min)}<span class="unit-suffix">min</span></span>
+          <span class="metric-note">P = ${P} kW</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Coste anual estimado</span>
+          <span class="metric-value">${fmt(coste_choque_anual, 2)}<span class="unit-suffix">€/año</span></span>
+          <span class="metric-note">${12/periodicidad} ciclo(s) × ${fmtEUR(coste_choque_unit)}</span>
+        </div>
+      </div>
+      <div class="alert alert-info" style="margin-top:var(--s-4)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div>Durante el choque térmico: (1) cerrar servicio ACS al usuario, (2) elevar toda la red a 70°C, (3) abrir secuencialmente cada grifo 2 min para que el agua a ≥70°C circule también por derivaciones, (4) registrar temperatura alcanzada en cada punto terminal (UNE 100030 punto 6.3). Mantener 2h desde que el punto más desfavorable alcanza 70°C.</div>
+      </div>
+    </div>
+
+    ${renderTrace(steps)}
+
+    <div class="actions-row">
+      <button class="btn btn-secondary" onclick="window.print()">Imprimir informe</button>
+    </div>
+  `;
+
+  $('#lg_results').innerHTML = html;
+
+  saveState('legionella', {
+    inputs: { lg_v_acum: V_acum, lg_v_circuito: V_circ, lg_p: P, lg_t_acum: T_acum,
+              lg_t_dist: T_dist, lg_t_retorno: T_retorno, lg_t_fria: T_fria,
+              lg_trat: trat, lg_periodicidad: periodicidad,
+              lg_consumo_dia: cons_dia, lg_consumo_punta: cons_punta },
+    results: { num_no_cumple, t_recup_min, V_util, autonomia_min, E_choque_total, coste_choque_anual }
+  });
+  toast('Verificación completada', 'ok');
+};
+
+/* ===================================================================
+   ARRANQUE DE LA APLICACIÓN
+   =================================================================== */
+init();
+
+/* Service Worker — solo si está servido por HTTPS o localhost */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>
